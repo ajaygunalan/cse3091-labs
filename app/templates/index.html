@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ event.name }}</h1>
+  <p>{{ event.venue }} · 500 seats · sale opens at <strong>{{ event.sale_opens }}</strong> · {{ free }} free, {{ sold }} sold</p>
+</section>
+
+<section class="panel" id="buy">
+  <label>Your name
+    <input id="buyer" maxlength="40" placeholder="e.g. Priya" required>
+  </label>
+  <label>Tier
+    <select id="tier">
+      {% for t in tiers %}
+      <option value="{{ t.tier }}">{{ t.tier }} · ₹{{ t.price }} · {{ t.free }} free</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn" id="grab" type="button">Grab a seat</button>
+  <button class="btn hidden" id="pay" type="button">Buy</button>
+  <p id="msg" class="muted" aria-live="polite">Up to 4 seats per person. A held seat is yours for 2 minutes.</p>
+</section>
+
+<h2>Seat map <small class="muted">(stage this way ↑)</small></h2>
+<div class="map">
+  {% for row, seats in rows.items() %}
+  <div class="seatrow"><b>{{ row }}</b>
+    {% for s in seats %}<i class="seat {{ s.tier|lower }} {{ s.status }}" title="{{ s.id }} · {{ s.tier }} · {{ s.status }}"></i>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<p class="legend"><i class="seat gold free"></i> Gold <i class="seat silver free"></i> Silver
+  <i class="seat bronze free"></i> Bronze <i class="seat held"></i> held <i class="seat sold"></i> sold</p>
+
+<h2>My tickets</h2>
+<table id="tickets"><thead><tr><th>Order</th><th>Seat</th><th>Tier</th><th>When</th><th class="num">Paid</th></tr></thead>
+  <tbody><tr><td colspan="5" class="muted">Type your name above to see your tickets.</td></tr></tbody></table>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                         body: JSON.stringify(body)}).then(async r => [r.status, await r.json()]);
+let held = null;
+$('buyer').value = localStorage.getItem('buyer') || '';
+
+async function showTickets() {
+  const buyer = $('buyer').value.trim();
+  if (!buyer) return;
+  const data = await (await fetch('/tickets?buyer=' + encodeURIComponent(buyer))).json();
+  const body = $('tickets').tBodies[0];
+  body.innerHTML = data.tickets.length ? '' : '<tr><td colspan="5" class="muted">No tickets yet.</td></tr>';
+  for (const t of data.tickets) {
+    const tr = body.insertRow();
+    for (const v of [t.id, t.seat_id, t.tier, t.created_at, '₹' + t.amount]) tr.insertCell().textContent = v;
+    tr.cells[4].className = 'num';
+  }
+}
+
+$('grab').onclick = async () => {
+  const buyer = $('buyer').value.trim();
+  if (!buyer) { $('msg').textContent = 'Please type your name.'; return; }
+  localStorage.setItem('buyer', buyer);
+  const [status, data] = await post('/hold', {buyer, tier: $('tier').value});
+  if (status !== 200) { $('msg').textContent = data.error; return; }
+  held = data.seat;
+  $('msg').textContent = `Seat ${data.seat} (${data.tier}) is held for you for 2 minutes.`;
+  $('pay').textContent = `Buy ${data.seat} for ₹${data.price}`;
+  $('pay').classList.remove('hidden');
+};
+
+$('pay').onclick = async () => {
+  const [status, data] = await post('/buy', {buyer: $('buyer').value.trim(), seat: held});
+  $('msg').textContent = status === 200 ? `Bought! Seat ${data.seat}, order #${data.order}.` : data.error;
+  $('msg').className = status === 200 ? 'ok' : 'error';
+  $('pay').classList.add('hidden');
+  showTickets();
+};
+
+$('buyer').onchange = showTickets;
+showTickets();
+</script>
+{% endblock %}

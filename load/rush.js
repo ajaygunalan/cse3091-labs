@@ -1,44 +1,79 @@
-// Diwali rush: up to 500 virtual shoppers browse and order for about 1 minute.
+// The 10:00:00 rush: 500 fans arrive in 2 seconds and fight for 500 seats.
 //
 //   k6 run load/rush.js                                   # against http://localhost:8080
 //   k6 run -e BASE_URL=http://localhost:8000 load/rush.js # against another address
 //
-// Lab-safe: it only hits your own shop, and every shopper pauses between clicks.
+// Reset the sale before every run (all seats free again):
+//   docker compose -f docker-compose.yml exec app python db.py reset
+//
+// 1 in 10 virtual users is a bot script: no pauses, always wants Gold, never stops.
+// At the end it asks the app how many seats were sold twice. The answer must be 0.
+// Lab-safe: it only hits your own app.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import { Counter } from 'k6/metrics';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
-const CITIES = ['Chennai', 'Bengaluru', 'Mumbai', 'Delhi', 'Kolkata', 'Hyderabad'];
+const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } };
+const TIERS = ['Gold', 'Silver', 'Silver', 'Bronze', 'Bronze', 'Bronze'];
+
+const ticketsBought = new Counter('tickets_bought');
+const seatsSoldTwice = new Counter('seats_sold_twice');
+
+// "Sold out" (409) and "limit reached" (429) are honest answers, not failures.
+http.setResponseCallback(http.expectedStatuses(200, 409, 429));
 
 export const options = {
-  stages: [
-    { duration: '10s', target: 100 }, // the evening crowd arrives
-    { duration: '20s', target: 500 }, // Diwali rush
-    { duration: '20s', target: 500 }, // hold the peak
-    { duration: '10s', target: 0 },   // everyone goes home
-  ],
-  // Our service-level goal: 95% of pages within 0.5 s, under 1% errors.
+  scenarios: {
+    rush: {
+      executor: 'ramping-vus',
+      startVUs: 0,
+      stages: [
+        { duration: '2s', target: 500 },  // 10:00:00: everyone taps at once
+        { duration: '28s', target: 500 }, // fans keep refreshing the seat map
+        { duration: '5s', target: 0 },    // the sale is over
+      ],
+      gracefulRampDown: '5s',
+    },
+  },
+  // Our goals: 95% of requests within 0.5 s, under 1% errors, and no seat sold twice.
   thresholds: {
     http_req_duration: ['p(95)<500'],
     http_req_failed: ['rate<0.01'],
+    seats_sold_twice: ['count==0'],
   },
   summaryTrendStats: ['avg', 'med', 'p(95)', 'max'],
 };
 
-export default function () {
-  const menu = http.get(`${BASE_URL}/`);
-  check(menu, { 'menu loads': (r) => r.status === 200 });
-  sleep(0.5 + Math.random() * 0.5); // a shopper glances at the menu
+const isBot = () => __VU % 10 === 0;
+let myTickets = 0; // each virtual user keeps its own count
 
-  // About 3 in 10 shoppers place an order.
-  if (Math.random() < 0.3) {
-    const order = http.post(`${BASE_URL}/order`, {
-      customer: `shopper-${__VU}`,
-      city: CITIES[__VU % CITIES.length],
-      product_id: String(1 + Math.floor(Math.random() * 8)),
-      quantity: '1',
-    });
-    check(order, { 'order placed': (r) => r.status === 200 });
-    sleep(0.5);
+export default function () {
+  const buyer = isBot() ? `bot-${__VU}` : `fan-${__VU}`;
+
+  const map = http.get(`${BASE_URL}/seats`);
+  check(map, { 'seat map loads': (r) => r.status === 200 });
+
+  // A fan wants up to 2 tickets; a bot wants as many as it can get.
+  if (isBot() || myTickets < 2) {
+    const tier = isBot() ? 'Gold' : TIERS[Math.floor(Math.random() * TIERS.length)];
+    const hold = http.post(`${BASE_URL}/hold`, JSON.stringify({ buyer, tier }), JSON_HEADERS);
+    if (hold.status === 200) {
+      // Saved card: pay straight away.
+      const seat = hold.json('seat');
+      const buy = http.post(`${BASE_URL}/buy`, JSON.stringify({ buyer, seat }), JSON_HEADERS);
+      if (buy.status === 200) {
+        myTickets += 1;
+        ticketsBought.add(1);
+      }
+    }
   }
+  sleep(isBot() ? 0.1 : 1 + Math.random() * 2); // a fan stares at the map; a bot does not
+}
+
+export function teardown() {
+  const stats = http.get(`${BASE_URL}/stats`).json();
+  seatsSoldTwice.add(stats.seats_sold_twice);
+  console.log(`claim_mode=${stats.claim_mode}  seats sold=${stats.seats_sold}/${stats.seats}  ` +
+              `orders=${stats.orders}  seats sold twice=${stats.seats_sold_twice}`);
 }

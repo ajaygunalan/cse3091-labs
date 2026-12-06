@@ -1,11 +1,14 @@
 :root {
-  --bg: #fbf6ee;
-  --card: #fffdf9;
-  --ink: #2b1d14;
-  --muted: #7a6656;
-  --accent: #b4532a;
-  --accent-dark: #8c3d1c;
-  --line: #eadfce;
+  --bg: #f5f4fb;
+  --card: #ffffff;
+  --ink: #1d1a2e;
+  --muted: #6b6785;
+  --accent: #5b3cc4;
+  --accent-dark: #432a9a;
+  --line: #e2e0ef;
+  --gold: #d4a017;
+  --silver: #8d99ae;
+  --bronze: #b0703c;
 }
 * { box-sizing: border-box; }
 body {
@@ -24,23 +27,11 @@ a { color: var(--accent); }
 .brand span { color: var(--accent); }
 nav a { margin-left: 1.5rem; text-decoration: none; color: var(--ink); }
 nav a:hover { color: var(--accent); }
-main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 2rem; }
+main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 2rem; }
 h1 { font-family: Georgia, serif; font-weight: 700; }
 .hero { margin-bottom: 2rem; }
 .hero h1 { font-size: 2.4rem; margin: 0 0 .25rem; }
 .hero p { color: var(--muted); margin: 0; }
-.grid {
-  list-style: none; padding: 0; margin: 0;
-  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-}
-.card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-  padding: 1.1rem; display: flex; flex-direction: column;
-}
-.card h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
-.card p { color: var(--muted); font-size: .92rem; margin: 0 0 1rem; flex: 1; }
-.row { display: flex; justify-content: space-between; align-items: center; }
-.price { font-weight: 700; font-size: 1.1rem; }
 .btn {
   background: var(--accent); color: #fff; border: 0; border-radius: 8px;
   padding: .5rem 1rem; font: inherit; text-decoration: none; cursor: pointer;
@@ -55,14 +46,26 @@ input, select {
   font: inherit; padding: .5rem .6rem; border: 1px solid var(--line);
   border-radius: 8px; background: #fff;
 }
-.lookup { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
 table { width: 100%; border-collapse: collapse; background: var(--card); }
 th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; font-size: .9rem; }
 .num { text-align: right; }
-tfoot td { font-weight: 700; }
 .ok { background: #e8f3e4; color: #2f5d24; padding: .7rem 1rem; border-radius: 8px; }
 .error { background: #fbe4dc; color: #8c3d1c; padding: .7rem 1rem; border-radius: 8px; }
 .muted { color: var(--muted); }
 footer { text-align: center; color: var(--muted); padding: 1.2rem; font-size: .9rem; border-top: 1px solid var(--line); }
 footer code { background: var(--line); padding: .1rem .4rem; border-radius: 4px; color: var(--ink); }
+
+/* Ticket Rush: seat map */
+.hidden { display: none; }
+.map { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; overflow-x: auto; }
+.seatrow { display: flex; align-items: center; gap: 3px; margin: 3px 0; white-space: nowrap; }
+.seatrow b { width: 1.4rem; color: var(--muted); font-size: .85rem; }
+.seat { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.seat.gold { background: var(--gold); }
+.seat.silver { background: var(--silver); }
+.seat.bronze { background: var(--bronze); }
+.seat.held { background: #f0c75e; outline: 2px solid var(--ink); outline-offset: -2px; }
+.seat.sold { background: transparent; outline: 1px solid #c9c5dc; outline-offset: -1px; }
+.legend { color: var(--muted); font-size: .9rem; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+#buy { margin-bottom: 2rem; }

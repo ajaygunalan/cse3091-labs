@@ -1,27 +1,29 @@
-# Chai & Co: the whole shop as containers.
+# Ticket Rush: the whole app as containers.
+name: ticket-rush        # containers are called ticket-rush-db-1, ticket-rush-app-1, ...
 #
-# Plain mode (Labs 2-3): one shop copy on port 8000.
+# Plain mode (Labs 2-4): one app copy on port 8000.
 #   docker compose up -d                      # also reads docker-compose.override.yml -> port 8000
 #   docker compose --profile bi up -d         # + Metabase on port 3000
 #
-# Load-balanced mode (Lab 5): nginx on port 8080 in front of N shop copies.
+# Load-balanced mode (Lab 5): nginx on port 8080 in front of N app copies.
 #   docker compose -f docker-compose.yml --profile lb up -d --scale app=3
+#   CLAIM_MODE=naive docker compose ...       # the double-selling version, for Lab 5
 #   (-f docker-compose.yml skips the override, so the copies do not fight over port 8000)
 
 services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: chai
-      POSTGRES_PASSWORD: chai
-      POSTGRES_DB: chai
+      POSTGRES_USER: rush
+      POSTGRES_PASSWORD: rush
+      POSTGRES_DB: rush
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./data:/data:ro              # orders.csv and load_orders.sql, for Lab 4
+      - ./data:/data:ro              # the past-sales CSVs and load_sales.sql, for Lab 4
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U chai -d chai"]
+      test: ["CMD-SHELL", "pg_isready -U rush -d rush"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -29,7 +31,8 @@ services:
   app:
     build: ./app
     environment:
-      DATABASE_URL: postgresql://chai:chai@db:5432/chai
+      DATABASE_URL: postgresql://rush:rush@db:5432/rush
+      CLAIM_MODE: ${CLAIM_MODE:-safe}  # naive = the double-sell bug (Lab 5); safe = the fix
     expose:
       - "8000"                       # reachable inside the compose network only
     depends_on:

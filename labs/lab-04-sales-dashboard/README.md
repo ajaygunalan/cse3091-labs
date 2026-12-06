@@ -1,54 +1,67 @@
 # Lab 4 · Sales dashboard
 
-The shop has been online for a year. The owner asks: *"What sells, where, and when?"* The answer is in 10,000 past orders. Your job is to turn them into a dashboard she can read in one minute.
+Ticket Rush has already run three concert sales, 500 seats each. The promoter asks: *"When did we sell out? Did bots win? Did we price it right?"* The answer is in 14,220 queue attempts and 1,291 tickets. Your job is to turn them into a dashboard she can read in one minute, and that ends in a decision.
+
+> Real-world hook: in the 2024 India concert sale crash, millions joined one ticket queue at the same second. Our numbers are smaller and entirely made up, but the questions are the same.
 
 ## Aim
-Load a year of orders into PostgreSQL (the ETL step), connect Metabase to it, and build a CEO dashboard: revenue by product, by city and by hour, plus revenue over time showing the Diwali spike.
+Load the sales history into PostgreSQL (the ETL step), connect Metabase to it, and build a promoter dashboard: when each sale sold out, what share of the traffic was bots, demand against seats, and the price that would have filled each tier.
 
 ## Read before the lab
 - Raj, *Cloud Enterprise Architecture*: Ch 6 pp. 183–212 (big-data infrastructure, IOA, BI middleware, data integration).
 - *Solutions Architect's Handbook*, 3rd ed.: Ch 12 pp. 349–375.
 
+## The data (all synthetic: no real people)
+| File | One row per | Key columns |
+|---|---|---|
+| `events.csv` | concert | `name`, `sale_opens_at` (always 10:00:00) |
+| `seats.csv` | seat of a concert | `tier` (Gold / Silver / Bronze), `price` |
+| `users.csv` | account (an ID, never a name) | `signed_up_on`, `is_bot` |
+| `attempts.csv` | tap on "join the queue" | `joined_at`, `tier_wanted`, `seats_wanted`, `would_pay`, `outcome` |
+| `tickets.csv` | seat sold | `seat_id`, `user_id`, `sold_at`, `price` |
+
+`would_pay` is the fan's answer to one question in the queue: "the most you'd pay per seat". Bots leave it blank.
+
 ## Procedure
-Use your Codespace from Labs 1–2.
+Use your Codespace from Labs 1–3.
 
 ### Step 1 · Look at the raw data
 ```bash
-head -5 data/orders.csv
+head -5 data/attempts.csv
 ```
 📖 CSV (a plain-text table) is how most business data travels.
 
-✅ Checkpoint: you should now see the header `order_id,order_time,product,city,quantity,unit_price,amount` and four orders from April 2025.
+✅ Checkpoint: you should now see the header `attempt_id,event_id,user_id,joined_at,served_at,tier_wanted,seats_wanted,would_pay,outcome` and four attempts at `2025-07-12 10:00:00`, the first second of the Monsoon Nights sale.
 
 ### Step 2 · Regenerate it yourself
 ```bash
-python3 data/make_orders.py
+python3 data/make_sales.py
 ```
 📖 Seeded (fixed random start) data comes out identical every time.
 
-✅ Checkpoint: you should now see `Wrote 10,000 orders`. Then `git status` shows **no** change to `orders.csv`: you made the exact same file.
+✅ Checkpoint: you should now see `Wrote 3 events, 1,500 seats, 7,071 users, 14,220 attempts and 1,291 tickets`. Then `git status` shows **no** change to the CSV files: you made the exact same files.
 
 ### Step 3 · Make sure the database is running
 ```bash
 docker compose up -d
 ```
-✅ Checkpoint: you should now see `Container chai-and-co-db-1 Healthy` (or `Running`).
+✅ Checkpoint: you should now see `Container ticket-rush-db-1 Healthy` (or `Running`).
 
-### Step 4 · Load the orders into PostgreSQL
+### Step 4 · Load the history into PostgreSQL
 ```bash
-docker compose exec db psql -U chai -d chai -f /data/load_orders.sql
+docker compose exec db psql -U rush -d rush -f /data/load_sales.sql
 ```
 📖 ETL (Extract, Transform, Load): moving data from sources into a store.
 
-✅ Checkpoint: you should now see `COPY 10000`, then a row with `10000` orders and revenue `942468`.
+✅ Checkpoint: you should now see five `COPY` lines (`3`, `1500`, `7071`, `14220`, `1291`), then a table with the same five counts.
 
-> Open `data/load_orders.sql` to see the two parts: CREATE TABLE (the shape) and `\copy` (the load).
+> Open `data/load_sales.sql` to see the parts: a schema called `history` (so the past never mixes with the live app's tables), five CREATE TABLEs (the shape), and five `\copy` lines (the load). Find the `UNIQUE (event_id, seat_id)` line: the database itself refuses to sell a seat twice.
 
-### Step 5 · Ask one question in SQL
+### Step 5 · Ask one question in SQL: when did each sale sell out?
 ```bash
-docker compose exec db psql -U chai -d chai -c "SELECT city, SUM(amount) AS revenue FROM order_history GROUP BY city ORDER BY revenue DESC;"
+docker compose exec db psql -U rush -d rush -c "SELECT e.name, COUNT(*) AS tickets, MAX(t.sold_at) - e.sale_opens_at AS last_sale_after FROM history.tickets t JOIN history.events e USING (event_id) GROUP BY e.name, e.sale_opens_at ORDER BY last_sale_after;"
 ```
-✅ Checkpoint: you should now see six cities, with **Chennai** on top.
+✅ Checkpoint: you should now see **Monsoon Nights** 500 tickets in about **2 minutes**, **Indie Fest** 500 in about **3 minutes**, and **Spring Finale** only **291** of 500, still selling five hours later.
 
 ### Step 6 · Start Metabase
 ```bash
@@ -56,7 +69,7 @@ docker compose --profile bi up -d
 ```
 📖 A profile (an optional group of services) starts only when you ask.
 
-✅ Checkpoint: you should now see `Container chai-and-co-metabase-1 Started`.
+✅ Checkpoint: you should now see `Container ticket-rush-metabase-1 Started`.
 
 ### Step 7 · Wait for Metabase to be ready
 ```bash
@@ -76,72 +89,121 @@ Choose **PostgreSQL** and fill in:
 
 | Field | Value |
 |---|---|
-| Display name | Chai & Co |
+| Display name | Ticket Rush |
 | Host | `db` |
 | Port | `5432` |
-| Database name | `chai` |
-| Username | `chai` |
-| Password | `chai` |
+| Database name | `rush` |
+| Username | `rush` |
+| Password | `rush` |
 
 Click **Connect database**, then finish the setup.
 
 📖 Inside Compose, containers find each other by service name, like `db`.
 
-✅ Checkpoint: you should now see the Metabase home page. **Browse data → Chai & Co** lists `Order History`, `Orders` and `Products`.
+✅ Checkpoint: you should now see the Metabase home page. **Browse data → Ticket Rush → History** lists `Attempts`, `Events`, `Seats`, `Tickets` and `Users`.
 
-### Step 10 · Chart 1: revenue by product
-**+ New → Question**, pick **Chai & Co → Order History**. Under **Summarize** choose **Sum of … Amount**; under **by** choose **Product**. Click **Visualize**.
+### Step 10 · Chart 1: when did it sell out?
+**+ New → SQL query**, pick **Ticket Rush**, paste this and click ▶:
+```sql
+SELECT e.name AS event,
+       EXTRACT(EPOCH FROM t.sold_at - e.sale_opens_at)::int / 10 * 10 AS seconds_after_10am,
+       SUM(COUNT(*)) OVER (PARTITION BY e.name ORDER BY EXTRACT(EPOCH FROM t.sold_at - e.sale_opens_at)::int / 10 * 10) AS tickets_sold
+FROM history.tickets t JOIN history.events e USING (event_id)
+WHERE t.sold_at < e.sale_opens_at + INTERVAL '5 minutes'
+GROUP BY e.name, seconds_after_10am
+ORDER BY e.name, seconds_after_10am;
+```
+Choose **Line**, x-axis `seconds_after_10am`, y-axis `tickets_sold`, series by `event`.
 
-📖 A measure (a number) split by a dimension (a category).
+📖 A cumulative count (a running total) shows when a line hits the ceiling: 500 = sold out.
 
-✅ Checkpoint: you should now see a bar chart with **Masala Chai** as the tallest bar. Click **Save**, name it "Revenue by product", and add it to a **new dashboard** called "Chai & Co CEO dashboard".
+✅ Checkpoint: you should now see two lines climb to **500** within 3 minutes, and **Spring Finale** stay flat near the bottom. **Save** it as "Sell-out curve" and add it to a **new dashboard** called "Ticket Rush promoter dashboard".
 
-### Step 11 · Chart 2: revenue by city
-Repeat Step 10, but group **by City**. Save it to the same dashboard.
+### Step 11 · Chart 2: what share of the traffic was bots?
+**+ New → Question**, pick **Ticket Rush → History → Attempts**. Under **Summarize** choose **Count of rows**; under **by** choose **User → Is Bot**, then add **Event → Name**. Click **Visualize** and choose a stacked **Bar**.
 
-✅ Checkpoint: you should now see six bars, **Chennai** highest.
+📖 A measure (a number) split by a dimension (a category). Here Metabase follows the `user_id` link into Users for you: a join without SQL.
 
-### Step 12 · Chart 3: revenue by hour of day
-Repeat Step 10, but group **by Order Time → Hour of day**. Save it to the dashboard.
+✅ Checkpoint: you should now see that about **40%** of Monsoon Nights' and Indie Fest's attempts came from bots. Save it to the same dashboard.
 
-📖 Binning (grouping into buckets) turns timestamps into hours 0–23.
+> Add a filter **Outcome = bought** and look again: bots were 40% of the traffic but made only a handful of purchases. Each one was 4 Gold seats, so bots still took **8%** of Monsoon Nights' Gold and **16%** of Indie Fest's. The queue's bot check blocked most of their attempts, not all.
 
-✅ Checkpoint: you should now see an evening peak from **18 to 21** (6–9 pm) and a smaller morning bump.
+### Step 12 · Chart 3: demand against seats
+**+ New → SQL query**:
+```sql
+SELECT e.name || ' · ' || s.tier AS event_tier, s.seats,
+       COALESCE(d.seats_wanted, 0) AS seats_wanted_by_fans
+FROM (SELECT event_id, tier, COUNT(*) AS seats FROM history.seats GROUP BY 1, 2) s
+JOIN history.events e USING (event_id)
+LEFT JOIN (SELECT a.event_id, a.tier_wanted AS tier, SUM(a.seats_wanted) AS seats_wanted
+           FROM history.attempts a JOIN history.users u USING (user_id)
+           WHERE NOT u.is_bot GROUP BY 1, 2) d USING (event_id, tier)
+ORDER BY e.event_id, s.seats;
+```
+Choose **Bar** with both `seats` and `seats_wanted_by_fans` as y-axis series. Save it to the dashboard.
 
-### Step 13 · Chart 4: revenue over time
-Repeat Step 10, but group **by Order Time → Day**. Choose **Line** as the visualisation. Save it to the dashboard.
+📖 Supply (seats) against demand (seats humans asked for); bots are left out.
 
-✅ Checkpoint: you should now see a flat line with one tall spike in **late October 2025**: the Diwali rush.
+✅ Checkpoint: you should now see Monsoon Nights' fans wanting about **27 times** the Gold seats on offer, and every Spring Finale bar barely above its seats (1.3–1.7×).
 
-### Step 14 · Find out what spiked
-Open Chart 4, add a second grouping **by Product** (or filter Order Time to 1 Oct – 10 Nov 2025).
+### Step 13 · Chart 4: the fair price
+**+ New → SQL query**:
+```sql
+WITH supply AS (
+  SELECT event_id, tier, COUNT(*) AS seats, MIN(price) AS ticket_price
+  FROM history.seats GROUP BY event_id, tier
+), demand AS (
+  SELECT a.event_id, a.tier_wanted AS tier, a.would_pay,
+         SUM(a.seats_wanted) OVER (PARTITION BY a.event_id, a.tier_wanted
+                                   ORDER BY a.would_pay DESC, a.attempt_id) AS seats_wanted_at_this_price
+  FROM history.attempts a JOIN history.users u USING (user_id)
+  WHERE NOT u.is_bot
+)
+SELECT e.name || ' · ' || s.tier AS event_tier, s.ticket_price,
+       MIN(d.would_pay) FILTER (WHERE d.seats_wanted_at_this_price <= s.seats) AS fair_price
+FROM supply s
+JOIN history.events e USING (event_id)
+JOIN demand d USING (event_id, tier)
+GROUP BY e.event_id, e.name, s.tier, s.ticket_price, s.seats
+HAVING MAX(d.seats_wanted_at_this_price) >= s.seats
+ORDER BY e.event_id, s.ticket_price DESC;
+```
+Choose **Bar** with `ticket_price` and `fair_price` side by side. Save it to the dashboard.
 
-✅ Checkpoint: you should now see that **Diwali Gift Box** drives most of the spike.
+📖 The fair (market-clearing) price: line fans up from the highest `would_pay` down; the price at which the seats run out is the price that fills the tier exactly.
+
+✅ Checkpoint: you should now see Monsoon Nights' fair Gold price near **₹7,350** against a ticket price of ₹2,500, and every Spring Finale fair price **below** its ticket price (Gold about ₹2,150).
+
+### Step 14 · Turn it into a decision
+Open **Attempts** again: **Count of rows** by **Outcome**, filtered to **Event → Name = Spring Finale**.
+
+✅ Checkpoint: you should now see **243** `too_pricey` attempts: fans who reached the front of the queue, saw the price and left. Chart 4 told you why.
 
 ### Step 15 · Arrange the dashboard
-Open "Chai & Co CEO dashboard", drag the four cards into a 2 × 2 grid and click **Save**.
+Open "Ticket Rush promoter dashboard", drag the four cards into a 2 × 2 grid and click **Save**.
 
 ✅ Checkpoint: you should now see all four charts on one screen.
 
 ## Output
-- The CEO dashboard with four charts: by product, by city, by hour, over time.
-- Three findings in one line each, e.g. "Masala Chai earns the most".
+- The promoter dashboard with four charts: sell-out curve, bot share, demand against seats, fair price.
+- Three findings in one line each, e.g. "Monsoon Nights sold out in 2 minutes; fans would have paid 3× for Gold".
 
 ### Map what you built to Raj's IOA (Information-Oriented Architecture)
 | What you did | IOA term (Raj Ch 6) |
 |---|---|
-| `orders.csv`, and the shop's live `orders` table | Data sources |
-| `load_orders.sql` (CREATE TABLE + `\copy`) | Data integration (ETL) |
+| The five CSVs, and the live app's `orders` and `attempts` tables | Data sources |
+| `load_sales.sql` (CREATE TABLE + `\copy`) | Data integration (ETL) |
 | PostgreSQL in the `db` container, on a volume | Data storage infrastructure |
 | Metabase's database connection, data model and query engine | BI middleware |
-| The CEO dashboard | BI application |
+| The promoter dashboard | BI application |
 
 ## Result
 Answer in 1–3 lines each.
 1. Fill the table above in your own words: which of your steps was data integration, which was storage, which was BI middleware, and which was the BI application?
-2. Your ETL was one CSV loaded once. Chai & Co's live shop writes new orders every minute. What would change in the data-integration step to keep the dashboard current?
-3. Using the Handbook (Ch 12), name one managed cloud service that could replace your PostgreSQL + Metabase pair, and one thing Chai & Co would lose by moving to it.
-4. Give the owner one decision from your dashboard, e.g. when to add staff or what to stock before Diwali.
+2. Your ETL was five CSVs loaded once. During a live sale, Ticket Rush writes thousands of attempts a minute. What would change in the data-integration step to watch a sale **as it happens**?
+3. Using the Handbook (Ch 12), name one managed cloud service that could replace your PostgreSQL + Metabase pair, and one thing Ticket Rush would lose by moving to it.
+4. Give the promoter **one decision** for the next sale from your dashboard: the price per tier, how many seats per tier, or how hard to block bots. Back it with one number.
+5. Bot accounts in `users` were made 1–3 days before each sale; real fans signed up months earlier. How could the queue use that to block bots **during** the sale?
 
 ## Submit
 Through the Google Form ([TODO: LA2 form link](https://forms.gle/TODO-LA2)):

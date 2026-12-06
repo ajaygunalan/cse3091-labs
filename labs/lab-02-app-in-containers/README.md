@@ -1,9 +1,9 @@
-# Lab 2 · The shop in containers
+# Lab 2 · The app in containers
 
-A home page is not a shop. Chai & Co needs a real app and a database. Installing both by hand, as in Lab 1, would take an afternoon. Containers do it with one command.
+A home page cannot sell tickets. Ticket Rush needs a real app (the seat map, *Grab a seat*, *Buy*) and a database that remembers every seat. Installing both by hand, as in Lab 1, would take an afternoon. Containers do it with one command.
 
 ## Aim
-Run the Chai & Co shop and its PostgreSQL database as containers, place an order, and find that order in the database. Then compare containers with the machine you rented in Lab 1.
+Run the Ticket Rush app and its PostgreSQL database as containers, buy a seat, and find that order in the database. Then compare containers with the machine you rented in Lab 1.
 
 ## Read before the lab
 - Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 42–50 (**Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 83–84.
@@ -21,13 +21,13 @@ docker --version
 
 ✅ Checkpoint: you should now see `Docker version 2…` or similar.
 
-### Step 2 · Start the shop and the database
+### Step 2 · Start the app and the database
 ```bash
 docker compose up -d --build
 ```
 📖 Docker Compose (a recipe file) starts several containers together.
 
-✅ Checkpoint: after 1–2 minutes you should now see `Container chai-and-co-db-1 Healthy` and `Container chai-and-co-app-1 Started`.
+✅ Checkpoint: after 1–2 minutes you should now see `Container ticket-rush-db-1 Healthy` and `Container ticket-rush-app-1 Started`.
 
 > The recipe is `docker-compose.yml`. Open it and find the two services: `db` and `app`.
 
@@ -39,25 +39,27 @@ docker compose ps
 
 ✅ Checkpoint: you should now see two rows, `app` and `db`, both with STATUS `Up`; db says `(healthy)`.
 
-### Step 4 · Open the shop
-In the **Ports** tab, find port **8000** (Shop) and click the globe icon.
+### Step 4 · Open the app
+In the **Ports** tab, find port **8000** (Ticket Rush (one copy)) and click the globe icon.
 
-✅ Checkpoint: you should now see the menu with 8 items, Masala Chai at ₹40. The footer says `served by` and a 12-character code. Write that code down.
+✅ Checkpoint: you should now see **Monsoon Nights Live** and a seat map of 10 rows × 50 seats: Gold (rows A–B, ₹2500), Silver (C–E, ₹1500), Bronze (F–J, ₹800). The footer says `served by` and a 12-character code. Write that code down.
 
-### Step 5 · Place an order
-Click **Order** on any item. Type your name, pick your city and a quantity, then click **Place order**.
+### Step 5 · Buy a seat
+Type your name, pick a tier and click **Grab a seat**. Then click **Buy**.
 
-📖 The app (front end + logic) writes each order into the database.
+📖 The app (front end + logic) holds the seat for 2 minutes, then writes your order into the database.
 
-✅ Checkpoint: you should now see **My orders** with a green "Order placed" note and your order in the table.
+✅ Checkpoint: you should now see a green "Bought! Seat …" note, and your seat under **My tickets**. Reload the page: your seat is now an empty square (sold) on the map.
 
 ### Step 6 · Find your order in the database
 ```bash
-docker compose exec db psql -U chai -d chai -c "SELECT * FROM orders;"
+docker compose exec db psql -U rush -d rush -c "SELECT * FROM orders;"
 ```
 📖 psql (PostgreSQL's command line) lets you query the database directly.
 
-✅ Checkpoint: you should now see your order as a row, with your name, city, amount and a `served_by` value.
+✅ Checkpoint: you should now see your order as a row, with the seat, your name, the amount and a `served_by` value.
+
+> Try `docker compose exec db psql -U rush -d rush -c "SELECT * FROM seats WHERE status <> 'free';"` too: the same seat, now `sold`, with you as `holder`.
 
 ### Step 7 · Match the container to the footer
 ```bash
@@ -65,7 +67,7 @@ docker compose exec app hostname
 ```
 📖 Every container gets its own hostname (its name on the network).
 
-✅ Checkpoint: you should now see the same 12-character code as the shop footer in Step 4.
+✅ Checkpoint: you should now see the same 12-character code as the page footer in Step 4.
 
 ### Step 8 · Compare the kernels
 Run these two commands one after the other:
@@ -93,18 +95,18 @@ docker compose down
 
 ✅ Checkpoint: you should now see `Container … Removed` for app and db. `docker compose ps` shows nothing.
 
-### Step 11 · Bring them back and check your order survived
+### Step 11 · Bring them back and check your ticket survived
 ```bash
 docker compose up -d
 ```
-Then reload **My orders** in the browser.
+Then reload the page in the browser.
 
 📖 A volume (storage that outlives the container) keeps the database files.
 
-✅ Checkpoint: your order is still there. The footer code has **changed**: this is a new container.
+✅ Checkpoint: your seat is still under **My tickets** and still an empty square on the map. The footer code has **changed**: this is a new container.
 
 ## Output
-- The running shop with at least one order of yours.
+- The running app with at least one seat bought by you.
 - Your order as a row in PostgreSQL (Step 6).
 - Your notes: footer code, the two kernel versions, the app's memory use.
 
@@ -121,8 +123,8 @@ Then reload **My orders** in the browser.
 Answer in 1–3 lines each.
 1. In Lab 1 you installed nginx by hand. Here you ran one command. Which cloud-native idea from the Handbook (Ch 3) does that show?
 2. On Raj's cloud stack (Fig 2.1, p. 45), where do containers sit: above or below the operating system? Use Step 8 to justify your answer.
-3. Suppose Chai & Co moved this shop to a PaaS such as Google Cloud Run. Which files from this repo would it still need, and which jobs would the provider take over?
-4. Your order survived `docker compose down` (Step 11), but the container did not. What does that tell you about where a cloud app should keep its data?
+3. Suppose Ticket Rush moved this app to a PaaS such as Google Cloud Run. Which files from this repo would it still need, and which jobs would the provider take over?
+4. Your ticket survived `docker compose down` (Step 11), but the container did not. What does that tell you about where a cloud app should keep its data?
 
 ## Submit
 Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):

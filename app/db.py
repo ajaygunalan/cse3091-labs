@@ -1,63 +1,79 @@
-"""Database access for the Chai & Co shop.
+"""Database access for Ticket Rush.
 
 DATABASE_URL set   -> PostgreSQL through a small connection pool (the normal case).
 DATABASE_URL unset -> a local SQLite file, only for quick tests without Docker.
+
+Reset the sale (every seat free again, orders and attempts deleted):
+    python db.py reset            # in Docker: docker compose exec app python db.py reset
 """
 import os
 import sqlite3
+import sys
 import time
 from contextlib import contextmanager
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-SQLITE_PATH = os.environ.get("SQLITE_PATH", "chai-local.db")
+SQLITE_PATH = os.environ.get("SQLITE_PATH", "ticketrush-local.db")
 USING_POSTGRES = bool(DATABASE_URL)
 
-CITIES = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Kolkata", "Hyderabad"]
+EVENT = {
+    "name": "Monsoon Nights Live",
+    "venue": "Open-Air Theatre",
+    "sale_opens": "10:00:00",
+}
 
-# (id, name, description, price in rupees)
-PRODUCTS = [
-    (1, "Masala Chai", "Our classic: strong tea, milk, ginger and spices.", 40),
-    (2, "Ginger Chai", "Extra adrak for a sharp, warming cup.", 45),
-    (3, "Elaichi Chai", "Gentle cardamom, light and fragrant.", 45),
-    (4, "Filter Coffee", "South Indian decoction, frothed with hot milk.", 35),
-    (5, "Lemon Tea", "Black tea, lemon and a pinch of black salt.", 30),
-    (6, "Samosa", "Crisp pastry with spiced potato and peas.", 25),
-    (7, "Bun Maska", "Soft bun, generous butter. Made for dipping.", 30),
-    (8, "Diwali Gift Box", "Three teas, a steel tumbler and sweets.", 499),
-]
+# Ten rows of 50 seats: A-B Gold, C-E Silver, F-J Bronze. 500 seats in all.
+TIERS = [("Gold", 2500, "AB"), ("Silver", 1500, "CDE"), ("Bronze", 800, "FGHIJ")]
+SEATS_PER_ROW = 50
 
-SCHEMA_POSTGRES = [
-    """CREATE TABLE IF NOT EXISTS products (
-        id INTEGER PRIMARY KEY,
-        name TEXT NOT NULL,
-        description TEXT NOT NULL,
-        price INTEGER NOT NULL
+
+def all_seats():
+    """(seat id, tier, price) for every seat, e.g. ("A-01", "Gold", 2500)."""
+    for tier, price, rows in TIERS:
+        for row in rows:
+            for n in range(1, SEATS_PER_ROW + 1):
+                yield (f"{row}-{n:02d}", tier, price)
+
+
+SCHEMA = [
+    """CREATE TABLE IF NOT EXISTS seats (
+        id TEXT PRIMARY KEY,                  -- "C-14"
+        tier TEXT NOT NULL,
+        price INTEGER NOT NULL,               -- rupees
+        status TEXT NOT NULL DEFAULT 'free' CHECK (status IN ('free', 'held', 'sold')),
+        holder TEXT,                          -- who holds or bought it
+        held_until DOUBLE PRECISION           -- Unix seconds; an old hold counts as free
     )""",
+    # Note: nothing stops two orders for one seat. The app code must (see main.py).
     """CREATE TABLE IF NOT EXISTS orders (
         id SERIAL PRIMARY KEY,
-        customer TEXT NOT NULL,
-        city TEXT NOT NULL,
-        product_id INTEGER NOT NULL REFERENCES products(id),
-        quantity INTEGER NOT NULL,
+        seat_id TEXT NOT NULL REFERENCES seats(id),
+        buyer TEXT NOT NULL,
         amount INTEGER NOT NULL,
+        served_by TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
+    # Every tap on "Grab a seat", and what happened to it.
+    """CREATE TABLE IF NOT EXISTS attempts (
+        id SERIAL PRIMARY KEY,
+        buyer TEXT NOT NULL,
+        tier TEXT,
+        outcome TEXT NOT NULL,                -- held / sold_out / limit
+        seat_id TEXT,
         served_by TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )""",
 ]
 
-SCHEMA_SQLITE = [
-    SCHEMA_POSTGRES[0],
-    """CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        customer TEXT NOT NULL,
-        city TEXT NOT NULL,
-        product_id INTEGER NOT NULL REFERENCES products(id),
-        quantity INTEGER NOT NULL,
-        amount INTEGER NOT NULL,
-        served_by TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )""",
-]
+
+def _sqlite(sql):
+    """Translate our PostgreSQL to SQLite for the no-Docker test mode."""
+    return (sql.replace("%s", "?")
+               .replace("SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY AUTOINCREMENT")
+               .replace("TIMESTAMPTZ NOT NULL DEFAULT now()", "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
+               .replace(" FOR UPDATE SKIP LOCKED", "")   # SQLite lets one writer in at a time anyway
+               .replace(" FOR UPDATE", ""))
+
 
 _pool = None
 
@@ -77,45 +93,68 @@ def _get_pool():
 
 @contextmanager
 def connect():
+    """One connection = one transaction: commits at the end, rolls back on an error."""
     if USING_POSTGRES:
-        with _get_pool().connection() as conn:  # commits on success
+        with _get_pool().connection() as conn:
             yield conn
     else:
-        conn = sqlite3.connect(SQLITE_PATH)
+        conn = sqlite3.connect(SQLITE_PATH, timeout=30)
         conn.row_factory = sqlite3.Row
         try:
             yield conn
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             conn.close()
 
 
-def query(sql, params=()):
-    """Run one statement; return rows as dicts. Write SQL with %s placeholders."""
+def run(conn, sql, params=()):
+    """Run one statement inside an open transaction; return rows as dicts."""
     if not USING_POSTGRES:
-        sql = sql.replace("%s", "?")
+        sql = _sqlite(sql)
+    cur = conn.execute(sql, params)
+    return [dict(r) for r in cur.fetchall()] if cur.description else []
+
+
+def query(sql, params=()):
+    """Run one statement in its own transaction. Write SQL with %s placeholders."""
     with connect() as conn:
-        cur = conn.execute(sql, params)
-        rows = cur.fetchall() if cur.description else []
-    return [dict(r) for r in rows]
+        return run(conn, sql, params)
 
 
 def init_db(retries=10, wait=2.0):
-    """Create tables and seed products. Retries while the database starts up."""
-    schema = SCHEMA_POSTGRES if USING_POSTGRES else SCHEMA_SQLITE
+    """Create tables and the 500 seats. Retries while the database starts up."""
     for attempt in range(1, retries + 1):
         try:
-            for stmt in schema:
-                query(stmt)
-            for p in PRODUCTS:
-                query(
-                    "INSERT INTO products (id, name, description, price) VALUES (%s, %s, %s, %s) "
-                    "ON CONFLICT (id) DO NOTHING",
-                    p,
-                )
+            with connect() as conn:
+                for stmt in SCHEMA:
+                    run(conn, stmt)
+                if run(conn, "SELECT COUNT(*) AS n FROM seats")[0]["n"] == 0:
+                    for seat in all_seats():
+                        run(conn, "INSERT INTO seats (id, tier, price) VALUES (%s, %s, %s) "
+                                  "ON CONFLICT (id) DO NOTHING", seat)
             return
         except Exception as exc:  # database not ready, or a sibling copy creating tables
             if attempt == retries:
                 raise
             print(f"init_db attempt {attempt} failed ({exc.__class__.__name__}); retrying")
             time.sleep(wait)
+
+
+def reset_sale():
+    """Start the sale again: every seat free, no orders, no attempts."""
+    with connect() as conn:
+        run(conn, "DELETE FROM orders")
+        run(conn, "DELETE FROM attempts")
+        run(conn, "UPDATE seats SET status = 'free', holder = NULL, held_until = NULL")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["reset"]:
+        init_db()
+        reset_sale()
+        print("Sale reset: 500 seats free, 0 orders.")
+    else:
+        print(__doc__)

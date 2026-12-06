@@ -1,60 +1,33 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <title>Ticket Rush · sale opens soon</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chai &amp; Co · Fresh chai, now online</title>
   <style>
-    :root { --bg:#fbf6ee; --ink:#2b1d14; --muted:#7a6656; --accent:#b4532a; --line:#eadfce; --card:#fffdf9; }
-    * { box-sizing: border-box; }
+    :root { --bg:#fbfaf7; --ink:#1d1d1f; --muted:#6d655e; --accent:#b4532a; --line:#e6ddd4; }
     body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-    .wrap { max-width:960px; margin:0 auto; padding:0 1.5rem; }
+    .wrap { max-width:720px; margin:0 auto; padding:0 1.5rem; }
     header { display:flex; justify-content:space-between; align-items:center; padding:1.2rem 0; }
-    .brand { font:700 1.6rem Georgia,serif; }
-    .brand span, em { color:var(--accent); font-style:normal; }
+    .brand { font-weight:800; font-size:1.4rem; } .brand span { color:var(--accent); }
     .tag { font-size:.85rem; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:.2rem .8rem; }
-    .hero { padding:4rem 0 3rem; }
-    .hero h1 { font:700 clamp(2.2rem,6vw,3.6rem)/1.1 Georgia,serif; margin:0 0 1rem; }
-    .hero p { color:var(--muted); max-width:34rem; margin:0 0 2rem; }
-    .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:.75rem 1.4rem; border-radius:10px; font-weight:600; }
-    .cups { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; padding-bottom:3rem; }
-    .cup { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.2rem; }
-    .cup h2 { font-size:1.1rem; margin:0 0 .2rem; }
-    .cup p { margin:0; color:var(--muted); font-size:.95rem; }
-    .cup b { display:block; margin-top:.8rem; }
-    .story { border-top:1px solid var(--line); padding:2.5rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:2rem; }
-    .story h3 { font:700 1.1rem Georgia,serif; margin:0 0 .3rem; }
-    .story p { margin:0; color:var(--muted); font-size:.95rem; }
+    .hero { padding:4rem 0 2rem; }
+    .hero h1 { font-size:clamp(2.2rem,7vw,3.6rem); line-height:1.1; margin:0 0 1rem; }
+    .hero h1 em { color:var(--accent); font-style:normal; }
+    .hero p { color:var(--muted); margin:0; }
+    .clock { display:inline-block; margin:2rem 0 3rem; font:700 2rem ui-monospace,Menlo,monospace; color:var(--accent); border:2px solid var(--accent); border-radius:12px; padding:.4rem 1rem; }
     footer { border-top:1px solid var(--line); padding:1.2rem 0 2rem; color:var(--muted); font-size:.9rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div class="brand">Chai <span>&amp;</span> Co</div>
-      <div class="tag">Chennai · since 2019</div>
-    </header>
-
+    <header><div class="brand">Ticket <span>Rush</span></div><div class="tag">CSE3091 · campus concert</div></header>
     <section class="hero">
-      <h1>Fresh chai,<br><em>now online.</em></h1>
-      <p>One small kettle in Mylapore, six years of regulars. Today our shop opens on the internet, served from a computer we rent by the hour.</p>
-      <a class="btn" href="#menu">See the menu</a>
+      <h1>Ticket Rush:<br><em>sale opens soon.</em></h1>
+      <p>500 seats. One fair queue. The sale opens at exactly 10:00:00.</p>
     </section>
-
-    <section class="cups" id="menu">
-      <div class="cup"><h2>Masala Chai</h2><p>Strong tea, milk, ginger and spices.</p><b>₹40</b></div>
-      <div class="cup"><h2>Filter Coffee</h2><p>South Indian decoction, frothed.</p><b>₹35</b></div>
-      <div class="cup"><h2>Samosa</h2><p>Spiced potato, crisp pastry.</p><b>₹25</b></div>
-      <div class="cup"><h2>Diwali Gift Box</h2><p>Three teas, a tumbler and sweets.</p><b>₹499</b></div>
-    </section>
-
-    <section class="story">
-      <div><h3>No server room</h3><p>We did not buy a computer. We rented one in the cloud and pay only while it runs.</p></div>
-      <div><h3>Six cities</h3><p>Chennai, Bengaluru, Mumbai, Delhi, Kolkata and Hyderabad, all from one kettle.</p></div>
-      <div><h3>Ready for Diwali</h3><p>When the rush comes, we will add more computers, not more debt.</p></div>
-    </section>
-
-    <footer>Chai &amp; Co · CSE3091 Lab 1 · Served by nginx on a rented Linux machine</footer>
+    <div class="clock">10:00:00</div>
+    <footer>Ticket Rush · CSE3091 Lab 1 · Served by nginx on a rented Linux machine</footer>
   </div>
 </body>
 </html>

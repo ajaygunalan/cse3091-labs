@@ -1,9 +1,9 @@
 # Lab 1 · Rent a computer
 
-Chai & Co wants a website but does not want to buy a server. So it rents one.
+This term you build **Ticket Rush**: 500 concert seats go on sale at exactly 10:00:00 through a fair queue. On sale day it must take the whole crowd at once; in a later lab 70 of you hit it from your phones in the same second. In September 2024 a big concert sale in India crashed its ticket site at opening. Ticket Rush needs a home that holds. Any app needs a computer to run on. We will not buy one. We rent one.
 
 ## Aim
-Rent a Linux computer in the cloud, install a web server on it, and put the Chai & Co home page on the internet.
+Rent a Linux computer in the cloud, install a web server on it, and put Ticket Rush's first page on the internet.
 
 ## Read before the lab
 - Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 42–50 (why cloud, Capex→Opex, elasticity; **Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 83–84.
@@ -78,7 +78,7 @@ sudo service nginx start
 
 ✅ Checkpoint: you should now see `Starting nginx ... done`. A pop-up about **port 80** may appear; you can close it.
 
-### Step 9 · Put the Chai & Co page in place
+### Step 9 · Put Ticket Rush's first page in place
 ```bash
 sudo cp labs/lab-01-rent-a-computer/site/index.html /var/www/html/index.html
 ```
@@ -92,14 +92,14 @@ curl -s http://localhost | head -5
 ```
 📖 `localhost` means "this same machine".
 
-✅ Checkpoint: you should now see HTML that includes `<title>Chai &amp; Co`.
+✅ Checkpoint: you should now see HTML that includes `<title>Ticket Rush`.
 
 ### Step 11 · Open the page in your browser
 Open the **Ports** tab (next to Terminal). Find port **80**, hover its **Forwarded Address** and click the globe icon.
 
 📖 Port forwarding (a tunnel) carries the machine's port 80 to your browser.
 
-✅ Checkpoint: you should now see the Chai & Co home page in a new tab.
+✅ Checkpoint: you should now see the Ticket Rush page ("sale opens soon") in a new tab.
 
 > No port 80 in the list? Click **Forward a Port**, type `80`, press Enter.
 
@@ -131,17 +131,17 @@ Your Codespace is one rented machine. Find the same kind of machine at the three
 ✅ Checkpoint: your table has a name and a price in every cell.
 
 ## Output
-- A live link to the Chai & Co home page, served by nginx from your rented machine.
+- A live link to the Ticket Rush page, served by nginx from your rented machine.
 - Your machine's numbers: CPUs, memory, disk size.
 - Your provider comparison table (Step 14).
 
 ## Result
 Answer in 1–3 lines each.
 1. Look at the service-model picture (Handbook Fig 3.1, p. 66). Which layers did **you** manage in this lab, and which did the provider manage? Why does that make this IaaS (Infrastructure as a Service: you rent raw machines)?
-2. If Chai & Co used PaaS (Platform as a Service: you bring only code) instead, which of Steps 6–9 would disappear? What would SaaS (Software as a Service: you just use the app) remove?
+2. If Ticket Rush used PaaS (Platform as a Service: you bring only code) instead, which of Steps 6–9 would disappear? What would SaaS (Software as a Service: you just use the app) remove?
 3. Name the five NIST cloud actors (consumer, provider, carrier, broker, auditor) in what you just did. Who or what plays each role? Write "nobody yet" if a role is empty.
-4. From your Step 14 table: which provider would you pick for Chai & Co's website, and why? Give one reason that is not the price.
-5. Chai & Co did not buy this machine. Using Capex→Opex, explain in one line why that suits a small shop.
+4. From your Step 14 table: which provider would you pick to run Ticket Rush, and why? Give one reason that is not the price.
+5. Nobody bought this machine. Using Capex→Opex, explain in one line why that suits an app that is quiet most days and swamped at 10:00:00 on sale day.
 
 ## Submit
 Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):

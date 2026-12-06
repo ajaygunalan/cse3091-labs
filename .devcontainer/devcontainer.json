@@ -1,5 +1,5 @@
 {
-  "name": "Chai & Co (CSE3091)",
+  "name": "Ticket Rush (CSE3091)",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
@@ -23,10 +23,10 @@
       "label": "Lab 1 web server (nginx on the machine)"
     },
     "8000": {
-      "label": "Shop (one copy)"
+      "label": "Ticket Rush (one copy)"
     },
     "8080": {
-      "label": "Shop via load balancer (nginx)"
+      "label": "Ticket Rush via load balancer (nginx)"
     },
     "3000": {
       "label": "Metabase dashboards"
