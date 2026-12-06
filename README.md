@@ -28,7 +28,13 @@ Before the lab: make a GitHub account if you don't have one. Optional: apply for
 | 11 | "The Chennai region floods." | A disaster-recovery drill: the shop back up somewhere else | 8 · Disaster Recovery as a Service | coming |
 | 12 | "Going national." | The whole architecture, its cost, and a 5-minute live demo | 1 · Compare providers (again, at scale) | coming |
 
-**Marks:** Labs 1–3 = LA1, Labs 4–6 = LA2, Labs 7–9 = LA3, Labs 10–11 = LA4 (10 marks each); Lab 12 is the lab final. Each lab sheet ends with a **Submit** section. The reading list, with why each item matters, is in [reading.md](reading.md).
+**Marks:** two labs make one lab assessment: Labs 1–2 = LA1, 3–4 = LA2, … 11–12 = LA6 (10 marks each), then the final lab exam (50). Each lab sheet ends with a **Submit** section. The reading list, with why each item matters, is in [reading.md](reading.md).
+
+## Why Codespaces and not AWS (yet)
+- An AWS account of your own needs a **credit card**, and a machine you forget to stop keeps billing you.
+- **AWS Academy** gives students free AWS with no card, but the college must be approved first. We have applied and are waiting.
+- **GitHub Codespaces** is free (about 60 hours a month, more with the Student Pack), needs no card, and is a real cloud machine: a Linux VM on Microsoft Azure. Everyone gets the same machine in the browser.
+- The skills are the same on every cloud: Linux, the command line, containers, Git. When AWS opens, the same labs move there.
 
 ## What is in this repo
 

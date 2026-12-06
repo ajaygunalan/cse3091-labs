@@ -113,4 +113,4 @@ Through the Google Form ([TODO: LA2 form link](https://forms.gle/TODO-LA2)):
 - **screenshots** of both k6 summaries (Step 4 and Step 7) and of Step 6's rotating `served_by` output, with your GitHub username visible;
 - your before/after table and your answers to the Result questions.
 
-Labs 4–6 are graded together as **LA2**.
+Labs 5 and 6 are graded together as **LA3**.

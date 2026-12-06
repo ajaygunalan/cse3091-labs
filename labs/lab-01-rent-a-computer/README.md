@@ -150,4 +150,4 @@ Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):
 - your Step 14 table (a screenshot is fine);
 - your answers to the Result questions.
 
-Labs 1–3 are graded together as **LA1**.
+Labs 1 and 2 are graded together as **LA1**.

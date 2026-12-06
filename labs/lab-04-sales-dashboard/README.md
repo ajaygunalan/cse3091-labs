@@ -148,4 +148,4 @@ Through the Google Form ([TODO: LA2 form link](https://forms.gle/TODO-LA2)):
 - one **screenshot** of your full dashboard (all four charts), with your GitHub username visible;
 - your three findings and your answers to the Result questions.
 
-Labs 4–6 are graded together as **LA2**.
+Labs 3 and 4 are graded together as **LA2**.

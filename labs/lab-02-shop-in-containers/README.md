@@ -129,4 +129,4 @@ Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):
 - one **screenshot** that shows the psql output from Step 6 with your name in it, and your GitHub username visible (for example in the Codespace's browser tab or the bottom-left corner);
 - your answers to the Result questions.
 
-Labs 1–3 are graded together as **LA1**.
+Labs 1 and 2 are graded together as **LA1**.
