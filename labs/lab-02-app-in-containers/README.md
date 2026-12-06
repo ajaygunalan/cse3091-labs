@@ -11,6 +11,8 @@ Run the Ticket Rush app and its PostgreSQL database as containers, buy a seat, a
 - NIST SP 500-292, *Cloud Computing Reference Architecture* (free): the five cloud actors.
 
 ## Procedure
+
+**Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
 Use the same Codespace as Lab 1. All commands run in the terminal, in the repo folder.
 
 ### Step 1 · Check that Docker is there
@@ -132,3 +134,13 @@ Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):
 - your answers to the Result questions.
 
 Labs 1 and 2 are graded together as **LA1**.
+
+## ⚡ Stretch (optional, for fast finishers; not needed for marks)
+**S1 · Read the recipe.** Run `cat app/Dockerfile`, then `docker history ticket-rush-app`.
+📖 Why it matters: each line of the Dockerfile becomes one layer of the image. Lab 3 deploys straight from this file.
+
+**S2 · Look inside a container.** Run `docker compose exec app sh -c 'head -2 /etc/os-release; ls /app'`.
+📖 Why it matters: the container has its own files and its own Linux flavour, but it shares the kernel (Step 8).
+
+**S3 · Find where your ticket lives.** Run `docker volume ls`, then `docker volume inspect ticket-rush_pgdata`.
+📖 Why it matters: the data sits outside the containers. In Lab 11 you back up exactly this, before the region goes down.

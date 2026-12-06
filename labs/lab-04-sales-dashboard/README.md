@@ -23,6 +23,8 @@ Load the sales history into PostgreSQL (the ETL step), connect Metabase to it, a
 `would_pay` is the fan's answer to one question in the queue: "the most you'd pay per seat". Bots leave it blank.
 
 ## Procedure
+
+**Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
 Use your Codespace from Labs 1–3.
 
 ### Step 1 · Look at the raw data
@@ -211,3 +213,19 @@ Through the Google Form ([TODO: LA2 form link](https://forms.gle/TODO-LA2)):
 - your three findings and your answers to the Result questions.
 
 Labs 3 and 4 are graded together as **LA2**.
+
+## ⚡ Stretch (optional, for fast finishers; not needed for marks)
+**S1 · How long did fans wait in the queue?**
+```bash
+docker compose exec db psql -U rush -d rush -c "SELECT e.name, ROUND(percentile_cont(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM a.served_at - a.joined_at))) AS p95_wait_s FROM history.attempts a JOIN history.events e USING (event_id) GROUP BY e.name ORDER BY p95_wait_s;"
+```
+📖 Why it matters: queue wait is what a fan feels. Lab 9 puts a number like this on a live alert.
+
+**S2 · What share of the tickets did bots get?**
+```bash
+docker compose exec db psql -U rush -d rush -c "SELECT e.name, ROUND(100.0 * AVG(u.is_bot::int), 1) AS bot_ticket_pct FROM history.tickets t JOIN history.users u USING (user_id) JOIN history.events e USING (event_id) GROUP BY e.name ORDER BY bot_ticket_pct DESC;"
+```
+📖 Why it matters: Chart 2 counts bot *traffic*; this counts the seats bots actually took. Lab 10 tries to push it to zero.
+
+**S3 · One dashboard, any sale.** In Metabase, add a **Filter** for the event to your dashboard and connect it to all four charts.
+📖 Why it matters: a dashboard that serves every sale, not just one, is what a business actually uses.

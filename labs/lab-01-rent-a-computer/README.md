@@ -12,6 +12,8 @@ Rent a Linux computer in the cloud, install a web server on it, and put Ticket R
 
 ## Procedure
 
+**Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
+
 ### Step 1 · Start your Codespace
 Open the repo's README and click **Open in GitHub Codespaces**, then **Create codespace**.
 
@@ -151,3 +153,40 @@ Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):
 - your answers to the Result questions.
 
 Labs 1 and 2 are graded together as **LA1**.
+
+## ⚡ Stretch (optional, for fast finishers; not needed for marks)
+Keep nginx running from Step 8. Each task takes 5–10 minutes.
+
+**S1 · Time your page.** Ask curl how long each part of the request took, first from inside the machine, then through your public link from Step 13:
+```bash
+curl -o /dev/null -s -w 'connect %{time_connect}s · first byte %{time_starttransfer}s · total %{time_total}s\n' http://localhost
+curl -o /dev/null -s -w 'connect %{time_connect}s · first byte %{time_starttransfer}s · total %{time_total}s\n' https://YOUR-LINK-80.app.github.dev
+```
+📖 Why it matters: the gap between the two lines is the network (the carrier). In Lab 5 you measure this time under a crowd of 500.
+
+**S2 · Show which machine served the page.** Write a second page with the machine's own details, then open `/server.html` on your public link:
+```bash
+cat <<EOF | sudo tee /var/www/html/server.html
+<!doctype html><title>Ticket Rush · server</title>
+<h1>Ticket Rush · served by</h1>
+<p>Host: $(hostname)</p>
+<p>vCPUs: $(nproc) · memory: $(free -h | awk '/Mem:/{print $2}')</p>
+<p>Up: $(uptime -p)</p>
+<p>Time on the server: $(date)</p>
+EOF
+```
+Run it again to refresh the numbers.
+
+📖 Why it matters: in Lab 5, three copies of the app each print their own host, and that is how you see the load balancer take turns.
+
+**S3 · The same page, in a container.** Start a second nginx, this time packed in a container, serving the same folder on port 8081:
+```bash
+docker run -d --name rush-page -p 8081:80 -v /var/www/html:/usr/share/nginx/html:ro nginx:alpine
+curl -s http://localhost:8081 | head -5
+docker rm -f rush-page
+```
+📖 Why it matters: you installed nginx by hand in Steps 6–8; here one command did it. That is Lab 2.
+
+**S4 · A bigger machine.** At [github.com/codespaces](https://github.com/codespaces), open **⋯** next to your codespace → **Change machine type** → **4-core**. When it restarts, run `nproc` and `free -h` again. Switch back to 2-core afterwards.
+
+📖 Why it matters: a bigger machine is vertical scaling. It also uses your free hours twice as fast: check how that matches the prices in your Step 14 table.

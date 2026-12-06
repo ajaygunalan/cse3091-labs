@@ -22,6 +22,8 @@ Open `app/main.py` and find `claim_naive` and `claim_safe`.
 
 ## Procedure
 
+**Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
+
 ### Step 1 · Stop everything from Labs 2–4
 ```bash
 docker compose --profile bi down
@@ -143,3 +145,13 @@ Through the Google Form ([TODO: LA3 form link](https://forms.gle/TODO-LA3)):
 - your before/after table and your answers to the Result questions.
 
 Labs 5 and 6 are graded together as **LA3**.
+
+## ⚡ Stretch (optional, for fast finishers; not needed for marks)
+**S1 · More copies.** Scale to 5 with `docker compose -f docker-compose.yml --profile lb up -d --scale app=5`, then run the rush again (Step 9's command). Does p95 keep improving?
+📖 Why it matters: each copy is capped at half a CPU and the machine has 2. Past about 4 copies you are sharing the same cores. Scaling out has a limit on one machine.
+
+**S2 · Bigger copies instead.** Run `APP_CPUS=1 docker compose -f docker-compose.yml --profile lb up -d --scale app=2` and rerun the rush. Compare it with 3 copies at half a CPU.
+📖 Why it matters: this is vertical against horizontal scaling, on the same total CPU.
+
+**S3 · Watch the machine during the rush.** In a second terminal, run `docker stats` while the rush runs.
+📖 Why it matters: you will see which copy is busy. Lab 6 turns this signal into automatic scaling.

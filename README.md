@@ -30,6 +30,8 @@ Before the lab: make a GitHub account if you don't have one. Optional: apply for
 | 11 | "The region went down mid-sale." | A disaster-recovery drill: Ticket Rush back up in another region, no seat sold twice | 8 · Disaster Recovery as a Service | coming |
 | 12 | "Show your project." | Your team project: its architecture, cost per part, and a 5-minute live demo | 1 · Compare providers (again, at scale) | coming |
 
+**Every lab has two parts:** **Core** (everyone does it, graded) and **⚡ Stretch** (optional extras for fast finishers, not needed for marks).
+
 **Marks:** two labs make one lab assessment: Labs 1–2 = LA1, 3–4 = LA2, … 11–12 = LA6 (10 marks each), then the final lab exam (50). Each lab sheet ends with a **Submit** section. The reading list, with why each item matters, is in [reading.md](reading.md).
 
 ## Your team project: where does each part run?
