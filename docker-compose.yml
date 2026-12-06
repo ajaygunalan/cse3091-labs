@@ -1,0 +1,69 @@
+# Chai & Co: the whole shop as containers.
+#
+# Plain mode (Labs 2-3): one shop copy on port 8000.
+#   docker compose up -d                      # also reads docker-compose.override.yml -> port 8000
+#   docker compose --profile bi up -d         # + Metabase on port 3000
+#
+# Load-balanced mode (Lab 5): nginx on port 8080 in front of N shop copies.
+#   docker compose -f docker-compose.yml --profile lb up -d --scale app=3
+#   (-f docker-compose.yml skips the override, so the copies do not fight over port 8000)
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: chai
+      POSTGRES_PASSWORD: chai
+      POSTGRES_DB: chai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./data:/data:ro              # orders.csv and load_orders.sql, for Lab 4
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chai -d chai"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: ./app
+    environment:
+      DATABASE_URL: postgresql://chai:chai@db:5432/chai
+    expose:
+      - "8000"                       # reachable inside the compose network only
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${APP_CPUS:-0.5}"   # each copy gets half a CPU, so Lab 5 shows the effect
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.28-alpine
+    profiles: ["lb"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/lb.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+
+  metabase:
+    image: metabase/metabase:latest
+    profiles: ["bi"]
+    ports:
+      - "3000:3000"
+    volumes:
+      - metabase:/metabase-data
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  metabase:

@@ -1,0 +1,6 @@
+# Read automatically by a plain `docker compose up` (and skipped when you pass -f).
+# Publishes the single shop copy on port 8000 for Labs 2 and 3.
+services:
+  app:
+    ports:
+      - "8000:8000"
