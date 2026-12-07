@@ -2,15 +2,13 @@
 
 [← All labs](../../README.md)
 
-In Lab 1 you built your site by hand, in nine steps on one machine. A ticket sale needs ten machines, and doing those nine steps ten times means ten chances for a mistake. On top of that, it worked on yours, but will it work on mine? So you pack each part of your site (nginx, the application, the database) into a *container*, a sealed box holding a program plus everything it needs to run, so it behaves the same on any machine. *Docker* builds and runs these boxes, and *Docker Compose* starts all of them together from one file with one command: `docker compose up`.
+In Lab 1 you built your site by hand on one machine. You installed nginx, Python libraries and the database straight onto it, and typed every setting yourself, so it works only on that machine, the way you set it up. A ticket sale needs ten machines, and repeating those nine steps ten times means ten chances for a mistake. And something that works on yours may not work on mine.
 
-Next you replace SQLite with *PostgreSQL*, the database most companies run. The difference is in how they lock. SQLite is a single file, and while one fan's booking is being saved, the whole file is locked. A fan booking a completely different seat must wait, or gets a "database locked" error. PostgreSQL is a database server that locks only the row being changed. Fan A saving seat 10 and Fan B saving seat 45 don't block each other, and each request gets its own worker running in parallel on the machine's processor cores.
+In Lab 2 the site doesn't change: same page, same app, same crowd. What changes is *how it's packaged*. Each part (nginx, the application, the database) goes into its own *container*, a sealed box holding a program plus everything it needs to run, so it behaves the same on any machine. *Docker* builds each box from a recipe (a *Dockerfile*) and runs it. *Docker Compose* starts all the boxes together from one plan file with one command, `docker compose up`. The whole site now starts on any machine in seconds, with no manual install, and that's what later lets you start ten copies for the rush.
+
+The one change to the site itself is the database: SQLite is replaced by *PostgreSQL*, the database most companies run. The difference is in how they lock. SQLite is a single file, and while one fan's booking is being saved, the whole file is locked. A fan booking a completely different seat must wait, or gets a "database locked" error. PostgreSQL is a database server that locks only the row being changed. Fan A saving seat 10 and Fan B saving seat 45 don't block each other, and each request gets its own worker running in parallel on the machine's processor cores.
 
 You send the same 1,000-fan crowd as in Lab 1. The "database locked" errors are gone, and the site holds up better. But a few seats are still sold twice. Two fans reaching for the *same* seat both read "free" before either one locks it, so both bookings go through. Locking the seat *before* checking it is the next lab's job.
-
-## What changes from Lab 1
-
-In Lab 1 you built the site *by hand on one machine*. You installed nginx, Python libraries and the database straight onto it, and typed every setting yourself, so the site only works on that machine, the way you set it up. In Lab 2 the site doesn't change: same page, same app, same crowd. What changes is *how* it's packaged. Each part goes into its own container, built from a recipe (Dockerfile), and one plan file (Compose) starts them all together. So the same site runs identically on any machine, in seconds, without a single manual install. That's what lets you start ten copies for the rush in Scale it. The PostgreSQL switch is the only change to the site itself.
 
 ## The words, and how they connect
 
