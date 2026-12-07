@@ -8,7 +8,7 @@ Lab repo for CSE3091 Cloud Ecosystem (VIT Chennai). Students run ready-made scri
 - **Front page:** the Anirudh–Kavya photo, then the lab list only. No course-info page, no team project, no "Do / See" labels. 👉 "This week" sits on the current lab's line; move it each week, and link Labs 1–2 (more as they are written).
 - **Every lab:** a technical title, a plain-English intro of 3 paragraphs that explains every term in the title, then steps where each one shows a problem and then its fix (the next step).
 - **Lab 1 (FINAL: intro and all 9 steps):** file on own PC → `python3 -m http.server` → Codespace + public port → nginx → FastAPI app behind nginx reverse proxy (memory mode) → SQLite → Locust crowd 10/100/1,000 → double-sold seats → buy vs rent maths. Scripts in `labs/lab-01-localhost-to-cloud/`.
-- **Lab 2 (FINAL: intro; steps still to write):** Docker, Docker Compose, PostgreSQL. The intro explains SQLite whole-file locking vs PostgreSQL row locking; it ends with seats still sold twice, which Lab 3 fixes.
+- **Lab 2 (FINAL: intro, "What changes from Lab 1", word table and all 8 steps; app tested locally, Docker steps not yet run in a Codespace):** Docker, Docker Compose, PostgreSQL. The intro explains SQLite whole-file locking vs PostgreSQL row locking; it ends with seats still sold twice, which Lab 3 fixes.
 - Labs run in GitHub Codespaces (`.devcontainer/` installs sqlite3, htop, fastapi, uvicorn, locust). AWS Academy may come later.
 
 ## Working rules

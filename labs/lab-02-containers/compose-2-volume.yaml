@@ -1,0 +1,16 @@
+# Plan 2: same as Plan 1, plus a volume, so bookings survive deleting the container.
+services:
+  web:
+    build: ./web
+    ports: ["80:80"]
+    depends_on: [app]
+  app:
+    build: ./app
+    environment:
+      MODE: database
+      DB_FILE: /data/seats.db
+    volumes:
+      - seats:/data          # the folder /data lives in the volume "seats", outside the container
+
+volumes:
+  seats:

@@ -1,0 +1,23 @@
+# Plan 3: a third container runs PostgreSQL; its data lives in a volume.
+services:
+  web:
+    build: ./web
+    ports: ["80:80"]
+    depends_on: [app]
+  app:
+    build: ./app
+    environment:
+      MODE: postgres
+      DATABASE_URL: postgresql://concert:concert@db:5432/concert   # "db" = the database container's name
+    depends_on: [db]
+  db:                        # PostgreSQL, a ready-made image from Docker Hub
+    image: postgres:17
+    environment:
+      POSTGRES_USER: concert
+      POSTGRES_PASSWORD: concert   # fine for a lab; Lab 9 keeps passwords out of files
+      POSTGRES_DB: concert
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
