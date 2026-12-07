@@ -1,12 +1,14 @@
 # CSE3091 Cloud Ecosystem · Labs
 
+**Lab: AB1-206**
+
 ![Anirudh and Kavya](labs/lab-01-localhost-to-cloud/site/anirudh-kavya.jpg)
 
 **Anirudh Live in Chennai**: 5,000 seats, tickets open at 10:00 AM, and Kavya Maran joins him on stage. You build the ticket site, lab by lab.
 
 ### 1 · Build it
-1. 👉 **This week, Tue 8 Dec, AB1-206:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
-2. Containerising the stack: Docker, Docker Compose and PostgreSQL
+1. 👉 **This week, Tuesday 8 December 2026:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
+2. [Containerising the stack: Docker, Docker Compose and PostgreSQL](labs/lab-02-containers/)
 3. Concurrency control: transactions, row locks and idempotent payments
 
 ### 2 · Scale it
