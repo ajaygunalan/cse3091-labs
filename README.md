@@ -4,7 +4,7 @@
 
 ![Anirudh and Kavya](labs/lab-01-localhost-to-cloud/site/anirudh-kavya.jpg)
 
-**Anirudh Live in Chennai**: 5,000 seats, tickets open at 10:00 AM, and Kavya Maran joins him on stage. You build the ticket site, lab by lab.
+**Anirudh Live in Chennai:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
 
 ### 1 · Build it
 1. 👉 **This week, Tuesday 8 December 2026:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
