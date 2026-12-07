@@ -1,5 +1,5 @@
 {
-  "name": "Ticket Rush (CSE3091)",
+  "name": "CSE3091 Cloud Ecosystem labs",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
@@ -14,22 +14,26 @@
   "forwardPorts": [
     80,
     8000,
+    8089,
     8080,
     3000,
     5432
   ],
   "portsAttributes": {
     "80": {
-      "label": "Lab 1 web server (nginx on the machine)"
+      "label": "Lab 1 \u00b7 your site (nginx)"
     },
     "8000": {
-      "label": "Ticket Rush (one copy)"
+      "label": "Lab 1 \u00b7 Python server / booking app"
+    },
+    "8089": {
+      "label": "Lab 1 \u00b7 Locust crowd dashboard"
     },
     "8080": {
-      "label": "Ticket Rush via load balancer (nginx)"
+      "label": "Load balancer (later labs)"
     },
     "3000": {
-      "label": "Metabase dashboards"
+      "label": "Dashboards (later labs)"
     },
     "5432": {
       "label": "PostgreSQL",

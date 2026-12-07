@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anirudh Live in Chennai · Tickets</title>
+<!-- Photo: "Thalapathy Thiruvizha – Jana Nayagan Audio Launch Anirudh 1" by Shiva CK, CC BY-SA 4.0,
+     https://commons.wikimedia.org/wiki/File:Thalapathy_Thiruvizha_%E2%80%93_Jana_Nayagan_Audio_Launch_Anirudh_1.jpg (cropped) -->
+<style>
+  :root { --bg:#0d0b14; --card:#1a1626; --text:#f4f1ea; --dim:#a79fb8; --hot:#ff8a1f; --ok:#3ddc84; --bad:#ff5468; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .hero { position:relative; min-height:320px; background:url(anirudh-stage.jpg) center 30%/cover; display:flex; align-items:flex-end; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 30%,var(--bg) 100%); }
+  .hero div { position:relative; z-index:1; padding:24px; }
+  .tag { display:inline-block; background:var(--hot); color:#000; font-weight:700; padding:3px 10px; border-radius:99px; font-size:.8rem; }
+  h1 { margin:.3em 0 .1em; font-size:clamp(1.8rem,6vw,3rem); line-height:1.05; }
+  .sub { color:var(--dim); margin:0; }
+  main { max-width:720px; margin:0 auto; padding:16px 20px 40px; }
+  .card { background:var(--card); border-radius:14px; padding:18px 20px; margin:16px 0; }
+  .guest { border:2px solid var(--hot); }
+  .guest b { color:var(--hot); }
+  .count { font-size:2.4rem; font-weight:800; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  input, button { font:inherit; padding:12px 14px; border-radius:10px; border:0; }
+  input { flex:1; min-width:180px; background:#0d0b14; color:var(--text); border:1px solid #3a3350; }
+  button { background:var(--hot); color:#000; font-weight:700; cursor:pointer; }
+  #msg { margin-top:12px; min-height:1.4em; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .me { display:flex; gap:16px; align-items:center; }
+  #qr svg { background:#fff; border-radius:8px; display:block; }
+  small, .credit { color:var(--dim); font-size:.8rem; }
+</style>
+</head>
+<body>
+<section class="hero"><div>
+  <span class="tag">ON SALE · 10:00 AM</span>
+  <h1>Anirudh Live in Chennai</h1>
+  <p class="sub">One night only · YMCA Grounds, Nandanam · 5,000 seats</p>
+</div></section>
+
+<main>
+  <div class="card guest">⚡ <b>Just announced:</b> Kavya Maran joins Anirudh on stage. Their first show together since the wedding.</div>
+
+  <div class="card">
+    <div class="count" id="left">—</div>
+    <div id="leftnote"><small>seats left (needs the booking app: Step 5)</small></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="name" placeholder="Your name" autocomplete="name">
+      <button id="book">Book a seat</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card me">
+    <div id="qr"></div>
+    <div>
+      <div>This booking site is run by <b>STUDENT_NAME</b> (REG_NO)</div>
+      <small>Server: SERVER_NAME · built CREATED_AT</small><br>
+      <small>Scan to open this page on your phone.</small>
+    </div>
+  </div>
+  <p class="credit">Photo: Shiva CK, CC BY-SA 4.0, via Wikimedia Commons (cropped). A classroom exercise for CSE3091, VIT Chennai: not a real ticket sale.</p>
+</main>
+
+<script src="qrcode.js"></script>
+<script>
+  var q = qrcode(0, 'M'); q.addData(location.href); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 });
+
+  function refresh() {
+    fetch('/api/seats').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
+      document.getElementById('left').textContent = d.left.toLocaleString('en-IN') + ' / ' + d.total.toLocaleString('en-IN');
+      document.getElementById('leftnote').innerHTML = '<small>seats left · bookings kept in <b>' +
+        (d.mode === 'database' ? 'the database (a file on disk)' : 'memory (RAM)') + '</b> · app started ' + d.app_started + '</small>';
+    }).catch(function () {});
+  }
+  refresh(); setInterval(refresh, 3000);
+
+  document.getElementById('book').onclick = function () {
+    var msg = document.getElementById('msg');
+    var name = document.getElementById('name').value || 'Fan';
+    msg.className = ''; msg.textContent = 'Booking…';
+    fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
+      .then(function (r) {
+        if (!r.ok && r.status !== 409 && r.status !== 503) {
+          throw new Error('The server answered ' + r.status + ' ' + r.statusText + '. Nothing behind this button can take a booking yet.');
+        }
+        return r.json();
+      })
+      .then(function (d) {
+        if (d.ok) { msg.className = 'ok'; msg.textContent = '✅ Seat ' + d.seat + ' booked for ' + d.name + ' at ' + d.booked_at; refresh(); }
+        else { msg.className = 'bad'; msg.textContent = '❌ ' + d.error; }
+      })
+      .catch(function (e) { msg.className = 'bad'; msg.textContent = '❌ ' + e.message; });
+  };
+</script>
+</body>
+</html>
