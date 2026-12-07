@@ -64,7 +64,7 @@ sudo apt-get install -y nginx
 ```
 📖 nginx (a web server) sends web pages to anyone who asks.
 
-✅ Checkpoint: `Setting up nginx` near the end, no red `E:` lines.
+✅ Checkpoint: `Setting up nginx` near the end, no red `E:` lines. Lines like `policy-rc.d denied execution of start` are normal: nginx is installed but not started yet (Steps 8–9 do that).
 
 ### Step 8 · Move nginx to port 8080
 Cloud Shell's Web Preview can only show ports 2000 and above, so we move nginx off port 80:
@@ -79,7 +79,9 @@ sudo sed -i 's/listen 80 default_server/listen 8080 default_server/; s/listen \[
 ```bash
 sudo service nginx start
 ```
-✅ Checkpoint: `Starting nginx ... done`. If it says it is already running, type `sudo service nginx restart`.
+✅ Checkpoint: `Starting nginx ... done`. If it says it is already running, type `sudo service nginx restart`. If `service` gives an error, type `sudo nginx` instead.
+
+⚠️ Don't skip Steps 8 and 9: without them nothing listens on port 8080, and Web Preview says *Unable to forward your request to a backend*.
 
 ### Step 10 · Put Ticket Rush's page in place
 ```bash
