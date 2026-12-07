@@ -83,11 +83,13 @@ sudo service nginx start
 
 ⚠️ Don't skip Steps 8 and 9: without them nothing listens on port 8080, and Web Preview says *Unable to forward your request to a backend*.
 
-### Step 10 · Put Ticket Rush's page in place
+### Step 10 · Put YOUR Ticket Rush page in place
 ```bash
-sudo cp labs/lab-01-rent-a-computer/site/index.html /var/www/html/index.html
+bash labs/lab-01-rent-a-computer/make-page.sh
 curl -s http://localhost:8080 | head -5
 ```
+The script asks your **name** and **register number** and puts them on the page.
+
 ✅ Checkpoint: HTML that includes `<title>Ticket Rush`.
 
 ### Step 11 · Open the page in your browser
@@ -97,20 +99,12 @@ At the top of the Cloud Shell window, click **Web Preview** (the square icon wit
 
 📖 Only you can open this link (it asks for your Google login). Cloud Shell has no public address. A rented virtual machine (Version C, AWS EC2) gets a public IP that anyone can open: that is the difference between a learning shell and hosting.
 
-### Step 12 · Open it on your phone with a QR code
-```bash
-sudo apt-get install -y qrencode
-URL=$(cloudshell get-web-preview-url -p 8080)
-echo $URL
-qrencode -t ansiutf8 "$URL"
-```
-📖 `cloudshell get-web-preview-url` prints your page's own address; `qrencode` turns it into a QR code in the terminal.
+### Step 12 · Open it on your phone
+Your page shows your name, register number and a **QR code**. Scan the QR code with your phone camera. When it asks, sign in with the **same Gmail** you used for Cloud Shell.
 
-Scan the QR code with your phone camera. When it asks, sign in with the **same Gmail** you used for Cloud Shell.
+✅ Checkpoint: your page opens on your phone. A friend's phone gets "access denied": only your account can see it.
 
-✅ Checkpoint: the Ticket Rush page opens on your phone. A friend's phone gets "access denied": only your account can see it.
-
-Take a **screenshot** of the page on your phone and on your laptop: you submit them.
+Take a **screenshot** of your page on the laptop and on the phone: you submit them.
 
 ## Next
 ➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.

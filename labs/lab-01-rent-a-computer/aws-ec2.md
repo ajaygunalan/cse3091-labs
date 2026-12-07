@@ -66,17 +66,20 @@ sudo apt-get install -y nginx
 
 ✅ Checkpoint: `systemctl is-active nginx` prints `active`.
 
-### Step 7 · Put Ticket Rush's page in place
+### Step 7 · Put YOUR Ticket Rush page in place
 ```bash
-sudo curl -fsSL -o /var/www/html/index.html https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/lab-01-rent-a-computer/site/index.html
+git clone https://github.com/ajaygunalan/cse3091-labs
+bash cse3091-labs/labs/lab-01-rent-a-computer/make-page.sh
 curl -s http://localhost | head -5
 ```
+The script asks your **name** and **register number** and puts them on the page.
+
 ✅ Checkpoint: HTML that includes `<title>Ticket Rush`.
 
 ### Step 8 · Open it from anywhere
 Back in the EC2 console, select your instance and copy its **Public IPv4 address**. Open `http://` followed by that address on your **phone** (type `http://`, not `https://`).
 
-✅ Checkpoint: the Ticket Rush page opens on your phone. This is your **live link**: a real machine in an Amazon data centre, reachable by anyone.
+✅ Checkpoint: your page opens with your name and a QR code. Anyone can scan that QR code to open it. This is your **live link**: a real machine in an Amazon data centre, reachable by anyone.
 
 ## Next
 ➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.

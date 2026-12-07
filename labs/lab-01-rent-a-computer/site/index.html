@@ -16,6 +16,9 @@
     .hero h1 em { color:var(--accent); font-style:normal; }
     .hero p { color:var(--muted); margin:0; }
     .clock { display:inline-block; margin:2rem 0 3rem; font:700 2rem ui-monospace,Menlo,monospace; color:var(--accent); border:2px solid var(--accent); border-radius:12px; padding:.4rem 1rem; }
+    .me { margin:0 0 2rem; padding:1rem 1.2rem; border:1px solid var(--line); border-radius:12px; background:#fff; display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap; }
+    .me b { font-size:1.2rem; } .me small { color:var(--muted); display:block; }
+    #qr svg { width:150px; height:150px; display:block; }
     footer { border-top:1px solid var(--line); padding:1.2rem 0 2rem; color:var(--muted); font-size:.9rem; }
   </style>
 </head>
@@ -27,7 +30,17 @@
       <p>500 seats. One fair queue. The sale opens at exactly 10:00:00.</p>
     </section>
     <div class="clock">10:00:00</div>
+    <div class="me">
+      <div id="qr"></div>
+      <div><small>Hosted by</small><b>STUDENT_NAME</b><small>REG_NO · server SERVER_NAME · CREATED_AT</small><small>Scan to open this page on your phone</small></div>
+    </div>
     <footer>Ticket Rush · CSE3091 Lab 1 · Served by nginx on a rented Linux machine</footer>
   </div>
+<script src="qrcode.js"></script>
+<script>
+  // The QR code always points at the address this page was opened from.
+  var q = qrcode(0, 'M'); q.addData(location.href); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 });
+</script>
 </body>
 </html>

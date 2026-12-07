@@ -80,13 +80,13 @@ sudo service nginx start
 
 ✅ Checkpoint: you should now see `Starting nginx ... done`. A pop-up about **port 80** may appear; you can close it.
 
-### Step 9 · Put Ticket Rush's first page in place
+### Step 9 · Put YOUR Ticket Rush page in place
 ```bash
-sudo cp labs/lab-01-rent-a-computer/site/index.html /var/www/html/index.html
+bash labs/lab-01-rent-a-computer/make-page.sh
 ```
-📖 `/var/www/html` is nginx's web root (the folder it serves).
+It asks your **name** and **register number**, puts them on the page, and copies the page into `/var/www/html`, nginx's web root (the folder it serves).
 
-✅ Checkpoint: no output means success. `ls /var/www/html` should list `index.html`.
+✅ Checkpoint: `Done: your page is in /var/www/html.`
 
 ### Step 10 · Test it from inside the machine
 ```bash
@@ -113,9 +113,9 @@ In the **Ports** tab, right-click port 80 → **Port Visibility** → **Public**
 ✅ Checkpoint: the Visibility column for port 80 now says **Public**.
 
 ### Step 13 · Prove it is public
-Copy the forwarded address. Open it on your phone (mobile data or Wi-Fi), or in a second browser where you are not signed in to GitHub.
+Scan the **QR code on your page** with your phone camera (mobile data or Wi-Fi). It opens the same address.
 
-✅ Checkpoint: you should now see the same page without signing in to GitHub. This is your **live link**.
+✅ Checkpoint: your page, with your name, opens on your phone without signing in to GitHub. Anyone can scan it. This is your **live link**.
 
 ## Next
 ➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.
