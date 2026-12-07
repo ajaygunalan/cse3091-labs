@@ -15,6 +15,6 @@ s = (s.replace("STUDENT_NAME", name).replace("REG_NO", reg)
 open("/tmp/index.html", "w").write(s)
 PY
 sudo cp /tmp/index.html /var/www/html/index.html
-sudo cp site/qrcode.js site/anirudh-stage.jpg /var/www/html/
+sudo cp site/qrcode.js site/*.jpg /var/www/html/
 sudo rm -f /var/www/html/index.nginx-debian.html
 echo "✅ Your concert page is now in /var/www/html. Refresh the port 80 tab."
