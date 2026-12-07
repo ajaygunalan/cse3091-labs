@@ -6,9 +6,11 @@ This term you build **Ticket Rush**: 500 concert seats go on sale at exactly 10:
 Rent a Linux computer in the cloud, install a web server on it, and put Ticket Rush's first page on the internet.
 
 ## Read before the lab
-- Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 42–50 (why cloud, Capex→Opex, elasticity; **Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 83–84.
-- *Solutions Architect's Handbook*, 3rd ed.: Ch 3 pp. 65–72 (public cloud, cloud-native).
-- NIST SP 500-292, *Cloud Computing Reference Architecture* (free): the five cloud actors.
+All pages below are in the Module 1 reading PDF (`module-1-introduction-to-cloud-ecosystem.pdf`).
+- Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 41–50 (why cloud, Capex→Opex, elasticity; **Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 82–85.
+- *Solutions Architect's Handbook*, 3rd ed.: Ch 3 pp. 63–71 (public cloud, who manages what, cloud-native).
+- NIST SP 800-145, *The NIST Definition of Cloud Computing* (free): pp. 2–3, the five characteristics and service models.
+- NIST SP 500-292, *Cloud Computing Reference Architecture* (free): pp. 3–9, the five cloud actors.
 
 ## Procedure
 
