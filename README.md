@@ -27,4 +27,4 @@ One concert sale, built up over the semester: **Anirudh Live in Chennai**, 5,000
 9. Security: HTTPS, web application firewall, bot defence and secrets
 10. Disaster recovery: Infrastructure as Code with Terraform and a region failover drill
 
-Team project, marks and FAQs: **[Course information](COURSE.md)**
+Marks and FAQs: **[Course information](COURSE.md)**

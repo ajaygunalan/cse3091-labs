@@ -8,23 +8,6 @@
 
 **Marks:** as announced by your teacher: lab assessments through the semester, then the final lab exam (50). Each lab sheet ends with a **Submit** section. The reading list, with why each item matters, is in [reading.md](reading.md).
 
-## Your team project: where does each part run?
-Your team builds its own idea (not the concert sale). For **every part** of it (web front end, API, database, file storage, login, email, scheduled jobs…), name the column it runs in and give the deciding factor. Use this table; one ✓ is not enough, say which row decided it.
-
-| Deciding factor | On-prem | IaaS (rent a machine) | PaaS (bring code) | SaaS (use the app) | FaaS (one function) |
-|---|---|---|---|---|---|
-| Load is steady and predictable | ✓ cheapest at scale | ~ with reservations | ~ | ✓ | ✗ per-call price adds up |
-| Load is spiky, seasonal or unknown | ✗ you over-buy | ✓ autoscale | ✓ | ✓ | ✓ scales to zero |
-| You must customise the OS, kernel or GPU | ✓ | ✓ | ~ the platform decides | ✗ | ✗ |
-| The team has few ops people | ✗ | ~ you still patch the OS | ✓ | ✓ | ✓ |
-| Data must stay in India | ✓ | ✓ if an India region exists | ✓ if in India | ~ check the vendor | ✓ if in India |
-| Very large, constant volume | ✓ | ✗ unless committed | ~ | ~ per-seat costs grow | ✗ |
-| Ship fast | ✗ buying takes weeks | ~ | ✓ | ✓ fastest | ✓ |
-| Lock-in risk | lowest | low–medium | medium–high | high | highest |
-| Is this part your core business? | — | ✓ if yes | ✓ if yes | ✓ if no: buy it | — |
-
-Real cases to cite: 37signals left AWS for its own servers (steady load); Disney+ Hotstar runs on rented AWS machines for 25 M viewers at once (spiky load); SMC Finance uses Google Cloud Run (few ops staff); India Cements moved mail to Zoho Workplace (not core business); Coca-Cola Freestyle runs on AWS Lambda (ship in 100 days, tiny bursty calls).
-
 ## Why Codespaces and not AWS (yet)
 - An AWS account of your own needs a **credit card**, and a machine you forget to stop keeps billing you.
 - **AWS Academy** gives students free AWS with no card, but the college must be approved first. We have applied and are waiting.
