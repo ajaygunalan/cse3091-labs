@@ -118,7 +118,7 @@ Scan the **QR code on your page** with your phone camera (mobile data or Wi-Fi).
 ✅ Checkpoint: your page, with your name, opens on your phone without signing in to GitHub. Anyone can scan it. This is your **live link**.
 
 ## Next
-➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.
+➡️ Go back to **[Lab 1 start → Part D](README.md#part-d--look-closer-compute-storage-network-everyone)** and do Parts D, E, F, then Submit.
 
 ## Before you leave the lab
 1. Stop the Codespace: bottom-left **Codespaces** menu → **Stop Current Codespace**. (It keeps your files; it just stops using your free hours.)

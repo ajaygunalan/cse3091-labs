@@ -82,7 +82,7 @@ Back in the EC2 console, select your instance and copy its **Public IPv4 address
 ✅ Checkpoint: your page opens with your name and a QR code. Anyone can scan that QR code to open it. This is your **live link**: a real machine in an Amazon data centre, reachable by anyone.
 
 ## Next
-➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.
+➡️ Go back to **[Lab 1 start → Part D](README.md#part-d--look-closer-compute-storage-network-everyone)** and do Parts D, E, F, then Submit.
 
 ## Before you leave the lab: stop paying
 A running instance keeps using credit or money every hour.

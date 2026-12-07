@@ -107,7 +107,7 @@ Your page shows your name, register number and a **QR code**. Scan the QR code w
 Take a **screenshot** of your page on the laptop and on the phone: you submit them.
 
 ## Next
-➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.
+➡️ Go back to **[Lab 1 start → Part D](README.md#part-d--look-closer-compute-storage-network-everyone)** and do Parts D, E, F, then Submit.
 
 ## Before you leave the lab
 Type `exit` in the terminal, then close the private window.

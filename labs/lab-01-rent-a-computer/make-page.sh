@@ -3,8 +3,9 @@
 # Asks your name and register number, then copies the page into nginx's folder.
 set -e
 cd "$(dirname "$0")"
-read -rp "Your name: " NAME
-read -rp "Your register number: " REG
+NAME="$1"; REG="$2"
+[ -n "$NAME" ] || read -rp "Your name: " NAME
+[ -n "$REG" ] || read -rp "Your register number: " REG
 python3 - "$NAME" "$REG" <<'PY'
 import sys, html, socket, datetime
 name, reg = (html.escape(x.strip()) or "?" for x in sys.argv[1:3])
