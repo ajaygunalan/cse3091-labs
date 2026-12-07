@@ -97,7 +97,20 @@ At the top of the Cloud Shell window, click **Web Preview** (the square icon wit
 
 📖 Only you can open this link (it asks for your Google login). Cloud Shell has no public address. A rented virtual machine (Version C, AWS EC2) gets a public IP that anyone can open: that is the difference between a learning shell and hosting.
 
-Take a **screenshot** of the page with the address bar visible: you submit it.
+### Step 12 · Open it on your phone with a QR code
+```bash
+sudo apt-get install -y qrencode
+URL=$(cloudshell get-web-preview-url -p 8080)
+echo $URL
+qrencode -t ansiutf8 "$URL"
+```
+📖 `cloudshell get-web-preview-url` prints your page's own address; `qrencode` turns it into a QR code in the terminal.
+
+Scan the QR code with your phone camera. When it asks, sign in with the **same Gmail** you used for Cloud Shell.
+
+✅ Checkpoint: the Ticket Rush page opens on your phone. A friend's phone gets "access denied": only your account can see it.
+
+Take a **screenshot** of the page on your phone and on your laptop: you submit them.
 
 ## Next
 ➡️ Go back to **[Lab 1 start → Part D: compare prices](README.md#part-d--compare-prices-everyone)**, then Submit.
