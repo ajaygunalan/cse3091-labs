@@ -1,17 +1,12 @@
 # CSE3091 Cloud Ecosystem · Labs
 
-One concert sale, built up over the semester: **Anirudh Live in Chennai**, 5,000 seats, tickets open at 10:00 AM. Each lab breaks it in a new way, then fixes it with a real cloud tool.
+![Anirudh and Kavya](labs/lab-01-localhost-to-cloud/site/anirudh-kavya.jpg)
 
-## 👉 This week: [Lab 1 · From localhost to the cloud](labs/lab-01-localhost-to-cloud/)
-**Tuesday 8 December, AB1-206.** Open Firefox in a private window (`Ctrl`+`Shift`+`P`), then open the Lab 1 sheet above and follow it step by step.
-
----
-
-## The course: 4 checkpoints, 10 labs
+**Anirudh Live in Chennai**: 5,000 seats, tickets open at 10:00 AM, and Kavya Maran joins him on stage. You build the ticket site, lab by lab.
 
 ### 1 · Build it
-1. **[From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)**
-2. [Containerising the stack: Docker, Docker Compose and PostgreSQL](labs/lab-02-containers/)
+1. 👉 **This week, Tue 8 Dec, AB1-206:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
+2. Containerising the stack: Docker, Docker Compose and PostgreSQL
 3. Concurrency control: transactions, row locks and idempotent payments
 
 ### 2 · Scale it
@@ -26,5 +21,3 @@ One concert sale, built up over the semester: **Anirudh Live in Chennai**, 5,000
 ### 4 · Secure and recover
 9. Security: HTTPS, web application firewall, bot defence and secrets
 10. Disaster recovery: Infrastructure as Code with Terraform and a region failover drill
-
-Marks and FAQs: **[Course information](COURSE.md)**
