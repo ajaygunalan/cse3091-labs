@@ -1,20 +1,21 @@
-# Lab 1 · Rent a computer
+# Lab 1 · Put a web page on a rented cloud computer
 
-This term you build **Ticket Rush**: 500 concert seats go on sale at exactly 10:00:00 through a fair queue. On sale day it must take the whole crowd at once; in a later lab 70 of you hit it from your phones in the same second. In September 2024 a big concert sale in India crashed its ticket site at opening. Ticket Rush needs a home that holds. Any app needs a computer to run on. We will not buy one. We rent one.
+**Today:** rent a Linux computer in the cloud, put Ticket Rush's first page on it, and open that page on your phone. About 60 minutes.
 
-## Aim
-Rent a Linux computer in the cloud, install a web server on it, and put Ticket Rush's first page on the internet.
+[← Back to the start page](../../README.md)
 
-## Read before the lab
-All pages below are in the Module 1 reading PDF (`module-1-introduction-to-cloud-ecosystem.pdf`).
-- Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 41–50 (why cloud, Capex→Opex, elasticity; **Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 82–85.
-- *Solutions Architect's Handbook*, 3rd ed.: Ch 3 pp. 63–71 (public cloud, who manages what, cloud-native).
-- NIST SP 800-145, *The NIST Definition of Cloud Computing* (free): pp. 2–3, the five characteristics and service models.
-- NIST SP 500-292, *Cloud Computing Reference Architecture* (free): pp. 3–9, the five cloud actors.
+## Contents
+| | What you do | Steps |
+|---|---|---|
+| [Part A](#part-a--start-your-cloud-computer) | Start your cloud computer | 1 |
+| [Part B](#part-b--look-inside-it) | Look inside it: CPUs, memory, disk | 2–5 |
+| [Part C](#part-c--put-ticket-rushs-page-on-the-internet) | Put the page on the internet | 6–13 |
+| [Part D](#part-d--compare-prices) | Compare prices at AWS, Azure, Google | 14 |
+| [Submit](#submit) | Send your link and answers | |
+| [⚡ Stretch](#-done-early-stretch-tasks) | Done early? Optional extras | |
+| [📚 Reading](#-reading-for-this-lab) | Book pages behind this lab | |
 
-## Procedure
-
-**Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
+## Part A · Start your cloud computer
 
 ### Step 1 · Start your Codespace
 On the lab PC (Linux Mint; nothing to install), open **Firefox** in a private window (`Ctrl`+`Shift`+`P`) and sign in to **github.com** with your personal account. Keep your phone near: GitHub may ask for a sign-in code.
@@ -25,6 +26,9 @@ Then open the [repo's README](../../README.md), click **Open in GitHub Codespace
 ✅ Checkpoint: you should now see VS Code in your browser, with a **Terminal** panel at the bottom.
 
 > Strictly, a Codespace is a container on a rented Azure virtual machine. For this lab it behaves exactly like a rented computer.
+
+## Part B · Look inside it
+Each command asks the rented machine what you are paying for.
 
 ### Step 2 · Ask the machine what it runs
 In the terminal, type:
@@ -58,6 +62,8 @@ df -h /
 📖 Block storage (a rented virtual hard disk) holds your files.
 
 ✅ Checkpoint: you should now see one row with **Size**, **Used** and **Avail**. Write down Size.
+
+## Part C · Put Ticket Rush's page on the internet
 
 ### Step 6 · Refresh the list of software
 ```bash
@@ -120,6 +126,8 @@ Copy the forwarded address. Open it on your phone (mobile data or Wi-Fi), or in 
 
 ✅ Checkpoint: you should now see the same page without signing in to GitHub. This is your **live link**.
 
+## Part D · Compare prices
+
 ### Step 14 · Compare IaaS providers
 Your Codespace is one rented machine. Find the same kind of machine at the three big providers. You only read their public price pages; no account is needed.
 
@@ -135,12 +143,12 @@ Your Codespace is one rented machine. Find the same kind of machine at the three
 
 ✅ Checkpoint: your table has a name and a price in every cell.
 
-## Output
+## What you should have now
 - A live link to the Ticket Rush page, served by nginx from your rented machine.
 - Your machine's numbers: CPUs, memory, disk size.
 - Your provider comparison table (Step 14).
 
-## Result
+## Result questions (graded)
 Answer in 1–3 lines each.
 1. Look at the service-model picture (Handbook Fig 3.1, p. 66). Which layers did **you** manage in this lab, and which did the provider manage? Why does that make this IaaS (Infrastructure as a Service: you rent raw machines)?
 2. If Ticket Rush used PaaS (Platform as a Service: you bring only code) instead, which of Steps 6–9 would disappear? What would SaaS (Software as a Service: you just use the app) remove?
@@ -161,7 +169,8 @@ Labs 1 and 2 are graded together as **LA1**.
 1. If your teacher has checked your live link, stop the Codespace: bottom-left **Codespaces** menu → **Stop Current Codespace**. (A stopped Codespace keeps your files; it just stops using your free hours.)
 2. Close the private window, so nobody else can use your GitHub login.
 
-## ⚡ Stretch (optional, for fast finishers; not needed for marks)
+## ⚡ Done early? Stretch tasks
+Optional, not needed for marks.
 Keep nginx running from Step 8. Each task takes 5–10 minutes.
 
 **S1 · Time your page.** Ask curl how long each part of the request took, first from inside the machine, then through your public link from Step 13:
@@ -197,3 +206,10 @@ docker rm -f rush-page
 **S4 · A bigger machine.** At [github.com/codespaces](https://github.com/codespaces), open **⋯** next to your codespace → **Change machine type** → **4-core**. When it restarts, run `nproc` and `free -h` again. Switch back to 2-core afterwards.
 
 📖 Why it matters: a bigger machine is vertical scaling. It also uses your free hours twice as fast: check how that matches the prices in your Step 14 table.
+
+## 📚 Reading for this lab
+All pages below are in the Module 1 reading PDF (`module-1-introduction-to-cloud-ecosystem.pdf`).
+- Raj, *Cloud Enterprise Architecture*: Ch 2 pp. 41–50 (why cloud, Capex→Opex, elasticity; **Fig 2.1, the cloud stack, p. 45**) and Ch 3 pp. 82–85.
+- *Solutions Architect's Handbook*, 3rd ed.: Ch 3 pp. 63–71 (public cloud, who manages what, cloud-native).
+- NIST SP 800-145, *The NIST Definition of Cloud Computing* (free): pp. 2–3, the five characteristics and service models.
+- NIST SP 500-292, *Cloud Computing Reference Architecture* (free): pp. 3–9, the five cloud actors.
