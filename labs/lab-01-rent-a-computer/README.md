@@ -17,7 +17,8 @@ All pages below are in the Module 1 reading PDF (`module-1-introduction-to-cloud
 **Core:** everyone does these steps; they are graded. Finished early? Go on to **⚡ Stretch** at the end (optional, not needed for marks).
 
 ### Step 1 · Start your Codespace
-Open the repo's README and click **Open in GitHub Codespaces**, then **Create codespace**.
+On the lab PC (Linux Mint; nothing to install), open **Firefox** in a private window (`Ctrl`+`Shift`+`P`) and sign in to **github.com** with your personal account. Keep your phone near: GitHub may ask for a sign-in code.
+Then open the [repo's README](../../README.md), click **Open in GitHub Codespaces**, then **Create codespace**. The first start takes about 2 minutes.
 
 📖 A Codespace is a Linux computer GitHub rents you by the hour.
 
@@ -115,7 +116,7 @@ In the **Ports** tab, right-click port 80 → **Port Visibility** → **Public**
 ✅ Checkpoint: the Visibility column for port 80 now says **Public**.
 
 ### Step 13 · Prove it is public
-Copy the forwarded address. Open it in a private (incognito) window, or on your phone.
+Copy the forwarded address. Open it on your phone (mobile data or Wi-Fi), or in a second browser where you are not signed in to GitHub.
 
 ✅ Checkpoint: you should now see the same page without signing in to GitHub. This is your **live link**.
 
@@ -155,6 +156,10 @@ Through the Google Form ([TODO: LA1 form link](https://forms.gle/TODO-LA1)):
 - your answers to the Result questions.
 
 Labs 1 and 2 are graded together as **LA1**.
+
+## Before you leave the lab
+1. If your teacher has checked your live link, stop the Codespace: bottom-left **Codespaces** menu → **Stop Current Codespace**. (A stopped Codespace keeps your files; it just stops using your free hours.)
+2. Close the private window, so nobody else can use your GitHub login.
 
 ## ⚡ Stretch (optional, for fast finishers; not needed for marks)
 Keep nginx running from Step 8. Each task takes 5–10 minutes.

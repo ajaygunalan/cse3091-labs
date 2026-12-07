@@ -8,6 +8,15 @@ Your **team project** is separate: your team builds its own idea and justifies w
 
 **Click the badge, then "Create codespace".** The first start takes about 2 minutes. Everything runs in your browser; the free GitHub plan is enough. Use your **personal** GitHub account.
 
+### In the lab (AB1-206): you install nothing
+The lab PCs run **Linux Mint** and have no AWS or cloud tools. You don't need any: your Codespace is the cloud computer, and the lab PC is only the screen.
+1. On the lab PC, open **Firefox** in a **private window** (`Ctrl`+`Shift`+`P`), so your login is not left on a shared PC.
+2. Go to **github.com** and sign in with your personal account. Keep your **phone** with you: GitHub may ask for a sign-in code.
+3. Come back to this page and click the **Open in GitHub Codespaces** badge.
+4. **Before you leave:** stop your Codespace (bottom-left **Codespaces** menu → **Stop Current Codespace**), then close the private window.
+
+Nothing is saved on the lab PC. Your work lives in your Codespace, so you can carry on from any computer.
+
 ## 👉 This week: [Lab 1 · Rent a computer](labs/lab-01-rent-a-computer/)
 **Tuesday 8 December, AB1-206.** Rent a Linux computer in the cloud, put Ticket Rush's first page on the internet, open it on your phone, then compare what AWS, Azure and Google charge for the same machine.
 
@@ -77,4 +86,4 @@ Each lab ends with a **Submit** section. For every lab you send, through the Goo
 1. your **public link** (Lab 1) or a **screenshot** that shows your result and your GitHub username;
 2. your answers to the lab's **Result** questions (3–5 short answers, in your own words).
 
-Submit before the deadline your teacher announces. Stop your Codespace when you finish (Codespaces menu → Stop) to save your free hours.
+Submit before the deadline your teacher announces. Stop your Codespace when you finish (bottom-left **Codespaces** menu → **Stop Current Codespace**) to save your free hours. On a lab PC, then close the private window.
