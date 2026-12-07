@@ -7,14 +7,11 @@ Every week you build one step of **Ticket Rush**, a concert-ticket website, with
 
 ### Start here (lab PCs: nothing to install)
 1. Open **Firefox** in a private window: `Ctrl` + `Shift` + `P`.
-2. Sign in at **github.com** with your own account. Keep your phone near: GitHub may ask for a code.
-3. Click this button, then **Create codespace** (about 2 minutes):
-
-   [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ajaygunalan/cse3091-labs)
-
-4. Open the **[Lab 1 sheet](labs/lab-01-rent-a-computer/)** and follow it.
-
-**Before you leave:** stop your Codespace (bottom-left **Codespaces** menu → **Stop Current Codespace**) and close the private window.
+2. Open the **[Lab 1 sheet](labs/lab-01-rent-a-computer/)** and pick the version your teacher names:
+   - **A** · GitHub Codespaces (GitHub account)
+   - **B** · Google Cloud Shell (personal Gmail)
+   - **C** · AWS EC2 (AWS Academy invite or your own AWS account)
+3. Follow that version's sheet. Each one ends with how to switch off.
 
 ---
 All 12 labs, the team project, marks and FAQs: **[Course information](COURSE.md)**
