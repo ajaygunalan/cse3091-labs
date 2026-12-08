@@ -14,16 +14,16 @@ You send the same 1,000-fan crowd as in Lab 1. The "database locked" errors are 
 
 | Word | What it is | Like… |
 |---|---|---|
-| **Docker** | The tool that downloads, builds and runs packages | The Play Store app on your phone |
-| **Docker Hub** | An online store of ready-made images: nginx, PostgreSQL, Python… | The Play Store itself |
-| **Image** | A package: a program plus everything it needs, frozen | An app file you download |
-| **Container** | An image, running. One image can run as many containers | The app, open on your phone (you can open it twice) |
-| **Dockerfile** | The recipe for *your own* image: "start from nginx, add our page" | A recipe card |
-| **Compose file** | The plan for *several* containers together (web + app + database) and how they connect | A wedding plan: who comes, where each one sits |
-| **Volume** | Storage that lives *outside* a container, so data survives when the container is deleted | A locker outside the hall |
+| **Docker Hub** | An online store of ready-made images: nginx, PostgreSQL, Python… | A supermarket shelf of ready packets |
+| **Docker** | The tool on your machine that fetches images, builds new ones and runs them | The kitchen |
+| **Image** | A package: a program plus everything it needs. Sealed; it never changes | A sealed, ready packet |
+| **Container** | An image, running. One image can run as many containers as you like | The packet, cooked and on the plate (one packet type, many plates) |
+| **Dockerfile** | The recipe for *your own* image: "start from nginx, add our page". `docker build` turns it into an image | Your recipe: a store packet plus your own ingredients |
+| **Compose file** | A list of several containers, which image each one uses, and how they connect. `docker compose up` starts them all | A thali order: several dishes, served together |
+| **Volume** | Storage that lives *outside* a container, so data survives when the container is deleted | The fridge: food kept even after the plate is cleared |
 | **PostgreSQL** | A database server; locks one row at a time, not the whole file | A bank with many counters, not one |
 
-The order: **Docker Hub** gives you base images → a **Dockerfile** builds your image on top → **Compose** runs your images as containers, together → a **volume** keeps the data.
+The chain: **Dockerfile** → `docker build` → **image** → `docker run` → **container**. A **Compose file** does the last step for several containers at once, connected (`docker compose up`), and a **volume** keeps their data.
 
 ---
 
