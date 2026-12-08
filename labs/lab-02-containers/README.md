@@ -12,16 +12,16 @@ You send the same 1,000-fan crowd as in Lab 1. The "database locked" errors are 
 
 ## The words, and how they connect
 
-| Word | What it is | Like… |
-|---|---|---|
-| **Docker Hub** | An online store of ready-made images: nginx, PostgreSQL, Python… | A supermarket shelf of ready packets |
-| **Docker** | The tool on your machine that fetches images, builds new ones and runs them | The kitchen |
-| **Image** | A package: a program plus everything it needs. Sealed; it never changes | A sealed, ready packet |
-| **Container** | An image, running. One image can run as many containers as you like | The packet, cooked and on the plate (one packet type, many plates) |
-| **Dockerfile** | The recipe for *your own* image: "start from nginx, add our page". `docker build` turns it into an image | Your recipe: a store packet plus your own ingredients |
-| **Compose file** | A list of several containers, which image each one uses, and how they connect. `docker compose up` starts them all | A thali order: several dishes, served together |
-| **Volume** | Storage that lives *outside* a container, so data survives when the container is deleted | The fridge: food kept even after the plate is cleared |
-| **PostgreSQL** | A database server; locks one row at a time, not the whole file | A bank with many counters, not one |
+| Word | What it is |
+|---|---|
+| **Container** | A running Linux process, isolated by the kernel (its own processes, network, hostname and files; limited CPU and memory). It shares the host's kernel: *OS-level virtualization*, so it starts in about a second. A VM instead emulates a whole machine and boots its own kernel |
+| **Image** | The read-only files a container runs from: stacked filesystem layers (OS files, libraries, your app) plus a config saying which command to start. Unlike a VM disk image or ISO, it has **no kernel**. Image is to container as program is to process |
+| **Docker Hub** | A registry: an online store of ready-made images (`nginx`, `postgres`, `ubuntu`, `python`) |
+| **Docker** | The tool that pulls, builds and runs images and containers |
+| **Dockerfile** | Build instructions (`FROM`, `COPY`, `RUN`, `CMD`) for **one** image. Read by `docker build`, at build time |
+| **Compose file** | YAML describing **several** containers that run together: which image each uses, their ports, settings and volumes, and how they reach each other by name. Read by `docker compose up`, at run time |
+| **Volume** | Storage kept outside a container's own writable layer, so data survives when the container is deleted |
+| **PostgreSQL** | A database server; locks one row at a time, not the whole file |
 
 The chain: **Dockerfile** → `docker build` → **image** → `docker run` → **container**. A **Compose file** does the last step for several containers at once, connected (`docker compose up`), and a **volume** keeps their data.
 
