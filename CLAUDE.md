@@ -12,6 +12,6 @@ Lab repo for CSE3091 Cloud Ecosystem (VIT Chennai). Students run ready-made scri
 - Labs run in GitHub Codespaces (`.devcontainer/` installs sqlite3, htop, fastapi, uvicorn, locust). AWS Academy may come later.
 
 ## Working rules
-- Push with `git push origin public-main:main`. Mirror afterwards: `rsync -a --delete --exclude .git --exclude __pycache__ ./ ~/gdrive/vit/cse3091-cloud-ecosystem/labs/cse3091-labs/`.
+- Push with `git push origin public-main:main`. Mirror afterwards: `rsync -a --delete --exclude .git --exclude __pycache__ ./ ~/gdrive/content-creation/vit/cse3091-cloud-ecosystem/labs/cse3091-labs/`.
 - Old sheets (Cloud Shell, EC2, Ticket Rush labs) are in `archive/old-plan-2026-12/`. Keep them out of the front page.
 - `app/`, `docker-compose.yml`, `data/`, `nginx/` are the older PostgreSQL app, to be reused for Labs 2+.
