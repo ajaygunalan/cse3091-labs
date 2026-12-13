@@ -8,7 +8,7 @@ Next, your page needs a "Book a seat" button that really works. A separate progr
 
 Finally, you put your site *under load*: a script sends 1,000 simulated fans at the same moment, the way a real 10:00 ticket sale does. You watch it fail in two ways. Pages slow to a crawl, and some seats get sold twice.
 
-**The sale:** *Sabrina Carpenter Live in Nashville*, 5,000 seats, the presale opens at 10:00 AM (Central). Then the news breaks: Taylor Swift joins her on stage.
+**The sale:** *Sabrina Carpenter Live in Nashville*, 5,000 seats, the presale opens at 10:00 AM (Central). Then the presale link goes viral on social media.
 
 **You need:** a lab PC, your phone, and a GitHub account (free: sign up at github.com with any email).
 
@@ -134,7 +134,7 @@ In Locust, set **Number of users = 10**, **Ramp up = 2**, and click **Start**. O
 |---|---|---|
 | 10 fans | a normal morning | |
 | 100 fans | 10:00 AM, the sale opens | |
-| 1,000 fans | ⚡ "Taylor Swift joins Sabrina on stage!" | |
+| 1,000 fans | ⚡ "The presale link goes viral!" | |
 
 Three lines on the charts tell the story:
 - **Requests per second**: how much work the site gets through. At some point it **stops rising**, no matter how many fans you add.
