@@ -9,7 +9,7 @@ Your rented computer: **Cloud Shell**, a small Linux machine Google runs for you
 ## Part A · Start your cloud computer
 
 ### Step 1 · Open Cloud Shell
-On the lab PC, open **Firefox** in a private window (`Ctrl`+`Shift`+`P`) and go to **[shell.cloud.google.com](https://shell.cloud.google.com/?show=terminal)**. Sign in with your **personal Gmail** (VIT student accounts may be blocked). Accept the terms if asked, then click **Authorize** if asked.
+On the lab PC, open **Firefox** in a private window (`Ctrl`+`Shift`+`P`) and go to **[shell.cloud.google.com](https://shell.cloud.google.com/?show=terminal)**. Sign in with your **personal Gmail** (university student accounts may be blocked). Accept the terms if asked, then click **Authorize** if asked.
 
 ✅ Checkpoint: you see a terminal with a prompt like `yourname@cloudshell:~$`.
 

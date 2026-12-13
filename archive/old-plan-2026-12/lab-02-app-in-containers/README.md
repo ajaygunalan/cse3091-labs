@@ -44,7 +44,7 @@ docker compose ps
 ### Step 4 · Open the app
 In the **Ports** tab, find port **8000** (Ticket Rush (one copy)) and click the globe icon.
 
-✅ Checkpoint: you should now see **Monsoon Nights Live** and a seat map of 10 rows × 50 seats: Gold (rows A–B, ₹2500), Silver (C–E, ₹1500), Bronze (F–J, ₹800). The footer says `served by` and a 12-character code. Write that code down.
+✅ Checkpoint: you should now see **Summer Nights Live** and a seat map of 10 rows × 50 seats: Gold (rows A–B, $100), Silver (C–E, $60), Bronze (F–J, $32). The footer says `served by` and a 12-character code. Write that code down.
 
 ### Step 5 · Buy a seat
 Type your name, pick a tier and click **Grab a seat**. Then click **Buy**.

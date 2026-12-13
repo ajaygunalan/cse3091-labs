@@ -2,9 +2,10 @@
 
 **Lab: AB1-206**
 
-![Anirudh and Kavya](labs/lab-01-localhost-to-cloud/site/anirudh-kavya.jpg)
+![A concert crowd at Bridgestone Arena, Nashville](labs/lab-01-localhost-to-cloud/site/nashville-crowd.jpg)
+<sub>Photo: Hart1300caleigh, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jonas_Brothers_Nashville_Concert.jpg) (cropped).</sub>
 
-**Anirudh Live in Chennai:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
+**Sabrina Carpenter Live in Nashville:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
 
 ### 1 · Build it
 1. 👉 **This week, Tuesday 8 December 2026:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)

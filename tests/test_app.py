@@ -24,7 +24,7 @@ def test_hold_buy_and_limits():
     with TestClient(main.app) as client:
         db.reset_sale()
         r = client.get("/")
-        assert r.status_code == 200 and "Monsoon Nights Live" in r.text
+        assert r.status_code == 200 and "Summer Nights Live" in r.text
         assert f"served by <code>{main.HOSTNAME}</code>" in r.text
         assert r.headers["X-Served-By"] == main.HOSTNAME
 
@@ -32,16 +32,16 @@ def test_hold_buy_and_limits():
         assert seats["free"] == 500 and len(seats["seats"]) == 500
         assert [t["seats"] for t in seats["tiers"]] == [100, 150, 250]
 
-        r = client.post("/hold", json={"buyer": "Test Priya", "tier": "Silver"})
-        assert r.status_code == 200 and r.json()["seat"] == "C-01" and r.json()["price"] == 1500
+        r = client.post("/hold", json={"buyer": "Test Emily", "tier": "Silver"})
+        assert r.status_code == 200 and r.json()["seat"] == "C-01" and r.json()["price"] == 60
         r = client.post("/buy", json={"buyer": "Someone Else", "seat": "C-01"})
         assert r.status_code == 409                      # not your hold
-        r = client.post("/buy", json={"buyer": "Test Priya", "seat": "C-01"})
-        assert r.status_code == 200 and r.json()["amount"] == 1500
-        r = client.post("/buy", json={"buyer": "Test Priya", "seat": "C-01"})
+        r = client.post("/buy", json={"buyer": "Test Emily", "seat": "C-01"})
+        assert r.status_code == 200 and r.json()["amount"] == 60
+        r = client.post("/buy", json={"buyer": "Test Emily", "seat": "C-01"})
         assert r.status_code == 409                      # cannot pay twice
 
-        tickets = client.get("/tickets?buyer=Test Priya").json()["tickets"]
+        tickets = client.get("/tickets?buyer=Test Emily").json()["tickets"]
         assert [t["seat_id"] for t in tickets] == ["C-01"]
 
         for _ in range(3):

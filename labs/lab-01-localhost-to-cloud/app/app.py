@@ -1,4 +1,4 @@
-"""Lab 1 booking app: Anirudh Live in Chennai, 5,000 seats.
+"""Lab 1 booking app: Sabrina Carpenter Live in Nashville, 5,000 seats.
 
 Run in one of two modes (set by start-app.sh):
   MODE=memory    bookings live in this program's memory (RAM): lost on restart.
@@ -38,7 +38,7 @@ TOTAL = len(ALL_SEATS)
 HOST = socket.gethostname()
 STARTED = datetime.now().strftime("%H:%M:%S")
 
-app = FastAPI(title="Anirudh Live: booking app")
+app = FastAPI(title="Sabrina Carpenter Live: booking app")
 
 # ---- memory mode: a Python list, gone when the program stops ----
 memory_bookings: list[dict] = []

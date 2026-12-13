@@ -7,12 +7,12 @@
 
 <section class="panel" id="buy">
   <label>Your name
-    <input id="buyer" maxlength="40" placeholder="e.g. Priya" required>
+    <input id="buyer" maxlength="40" placeholder="e.g. Emily" required>
   </label>
   <label>Tier
     <select id="tier">
       {% for t in tiers %}
-      <option value="{{ t.tier }}">{{ t.tier }} · ₹{{ t.price }} · {{ t.free }} free</option>
+      <option value="{{ t.tier }}">{{ t.tier }} · ${{ t.price }} · {{ t.free }} free</option>
       {% endfor %}
     </select>
   </label>
@@ -51,7 +51,7 @@ async function showTickets() {
   body.innerHTML = data.tickets.length ? '' : '<tr><td colspan="5" class="muted">No tickets yet.</td></tr>';
   for (const t of data.tickets) {
     const tr = body.insertRow();
-    for (const v of [t.id, t.seat_id, t.tier, t.created_at, '₹' + t.amount]) tr.insertCell().textContent = v;
+    for (const v of [t.id, t.seat_id, t.tier, t.created_at, '$' + t.amount]) tr.insertCell().textContent = v;
     tr.cells[4].className = 'num';
   }
 }
@@ -64,7 +64,7 @@ $('grab').onclick = async () => {
   if (status !== 200) { $('msg').textContent = data.error; return; }
   held = data.seat;
   $('msg').textContent = `Seat ${data.seat} (${data.tier}) is held for you for 2 minutes.`;
-  $('pay').textContent = `Buy ${data.seat} for ₹${data.price}`;
+  $('pay').textContent = `Buy ${data.seat} for $${data.price}`;
   $('pay').classList.remove('hidden');
 };
 

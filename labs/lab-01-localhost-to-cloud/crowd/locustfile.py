@@ -1,4 +1,4 @@
-"""Step 7: a crowd of simulated fans for the Anirudh concert sale.
+"""Step 7: a crowd of simulated fans for the Nashville concert presale.
 
 Each simulated fan does what a real fan does:
   1. opens the page and checks how many seats are left (often),

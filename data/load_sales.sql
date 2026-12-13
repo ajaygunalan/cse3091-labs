@@ -24,7 +24,7 @@ CREATE TABLE history.seats (
     tier         TEXT    NOT NULL,       -- Gold / Silver / Bronze
     seat_row     TEXT    NOT NULL,
     seat_number  INTEGER NOT NULL,
-    price        INTEGER NOT NULL,       -- rupees
+    price        INTEGER NOT NULL,       -- US dollars
     PRIMARY KEY (event_id, seat_id)
 );
 
@@ -54,7 +54,7 @@ CREATE TABLE history.tickets (           -- one row per seat sold
     user_id     TEXT      NOT NULL REFERENCES history.users(user_id),
     attempt_id  INTEGER   NOT NULL REFERENCES history.attempts(attempt_id),
     sold_at     TIMESTAMP NOT NULL,
-    price       INTEGER   NOT NULL,      -- rupees
+    price       INTEGER   NOT NULL,      -- US dollars
     FOREIGN KEY (event_id, seat_id) REFERENCES history.seats(event_id, seat_id),
     UNIQUE (event_id, seat_id)           -- a seat is sold once. The database promises it.
 );

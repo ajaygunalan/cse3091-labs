@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anirudh Live in Chennai · Tickets</title>
-<!-- Wedding photo: https://www.dtnext.in/entertainment/cinema/anirudh-ravichander-marries-kavya-maran-in-greece-wedding-photos-go-viral
-     Stage photo: "Thalapathy Thiruvizha – Jana Nayagan Audio Launch Anirudh 1" by Shiva CK, CC BY-SA 4.0,
-     https://commons.wikimedia.org/wiki/File:Thalapathy_Thiruvizha_%E2%80%93_Jana_Nayagan_Audio_Launch_Anirudh_1.jpg (cropped) -->
+<title>Sabrina Carpenter Live in Nashville · Tickets</title>
+<!-- Stage photo: "Jonas Brothers Nashville Concert" (Bridgestone Arena, 10 Sep 2019) by Hart1300caleigh, CC BY-SA 4.0,
+     https://commons.wikimedia.org/wiki/File:Jonas_Brothers_Nashville_Concert.jpg (cropped) -->
 <style>
   :root { --bg:#0d0b14; --card:#1a1626; --text:#f4f1ea; --dim:#a79fb8; --hot:#ff8a1f; --ok:#3ddc84; --bad:#ff5468; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-  .hero { position:relative; min-height:320px; background:url(anirudh-stage.jpg) center 30%/cover; display:flex; align-items:flex-end; }
+  .hero { position:relative; min-height:320px; background:url(nashville-crowd.jpg) center 40%/cover; display:flex; align-items:flex-end; }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 30%,var(--bg) 100%); }
   .hero div { position:relative; z-index:1; padding:24px; }
   .tag { display:inline-block; background:var(--hot); color:#000; font-weight:700; padding:3px 10px; border-radius:99px; font-size:.8rem; }
@@ -21,7 +20,6 @@
   .card { background:var(--card); border-radius:14px; padding:18px 20px; margin:16px 0; }
   .guest { border:2px solid var(--hot); }
   .guest b { color:var(--hot); }
-  .guest img { width:100%; border-radius:10px; display:block; margin-bottom:12px; }
   .count { font-size:2.4rem; font-weight:800; }
   .row { display:flex; gap:10px; flex-wrap:wrap; }
   input, button { font:inherit; padding:12px 14px; border-radius:10px; border:0; }
@@ -36,13 +34,13 @@
 </head>
 <body>
 <section class="hero"><div>
-  <span class="tag">ON SALE · 10:00 AM</span>
-  <h1>Anirudh Live in Chennai</h1>
-  <p class="sub">One night only · YMCA Grounds, Nandanam · 5,000 seats</p>
+  <span class="tag">PRESALE · 10:00 AM CT</span>
+  <h1>Sabrina Carpenter Live in Nashville</h1>
+  <p class="sub">One night only · Nashville, Tennessee · 5,000 seats</p>
 </div></section>
 
 <main>
-  <div class="card guest"><img src="anirudh-kavya.jpg" alt="Anirudh Ravichander and Kavya Maran at their wedding, Greece, November 2026">⚡ <b>Just announced:</b> Kavya Maran joins Anirudh on stage. Their first show together since the wedding.</div>
+  <div class="card guest">⚡ <b>Just announced:</b> Taylor Swift joins Sabrina on stage. One night only, and the crowd goes wild.</div>
 
   <div class="card">
     <div class="count" id="left">—</div>
@@ -65,7 +63,7 @@
       <small>Scan to open this page on your phone.</small>
     </div>
   </div>
-  <p class="credit">Stage photo: Shiva CK, CC BY-SA 4.0, via Wikimedia Commons (cropped). Wedding photo: shared by the couple, via DT Next (11 Nov 2026). A classroom exercise for CSE3091, VIT Chennai: not a real ticket sale.</p>
+  <p class="credit">Stage photo: Hart1300caleigh, CC BY-SA 4.0, via Wikimedia Commons (cropped). A classroom exercise for CSE3091: not a real ticket sale.</p>
 </main>
 
 <script src="qrcode.js"></script>
@@ -75,7 +73,7 @@
 
   function refresh() {
     fetch('/api/seats').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
-      document.getElementById('left').textContent = d.left.toLocaleString('en-IN') + ' / ' + d.total.toLocaleString('en-IN');
+      document.getElementById('left').textContent = d.left.toLocaleString('en-US') + ' / ' + d.total.toLocaleString('en-US');
       document.getElementById('leftnote').innerHTML = '<small>seats left · bookings kept in <b>' +
         (d.mode === 'database' ? 'the database (a file on disk)' : 'memory (RAM)') + '</b> · app started ' + d.app_started + '</small>';
     }).catch(function () {});

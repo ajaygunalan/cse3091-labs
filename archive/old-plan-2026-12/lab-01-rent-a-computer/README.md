@@ -55,11 +55,11 @@ rm $HOME/big.file
 ### D3 · Network: where is your machine?
 ```bash
 curl -s https://checkip.amazonaws.com
-for r in ap-south-1 eu-west-1 us-east-1; do printf "%-11s " $r; curl -o /dev/null -s -w "%{time_connect}s\n" https://ec2.$r.amazonaws.com; done
+for r in us-west-2 eu-west-1 us-east-1; do printf "%-11s " $r; curl -o /dev/null -s -w "%{time_connect}s\n" https://ec2.$r.amazonaws.com; done
 ```
-📖 The first line is your machine's public IP address. The loop times a connection from your machine to AWS in Mumbai (`ap-south-1`), Ireland (`eu-west-1`) and Virginia (`us-east-1`).
+📖 The first line is your machine's public IP address. The loop times a connection from your machine to AWS in Oregon (`us-west-2`), Ireland (`eu-west-1`) and Virginia (`us-east-1`).
 
-❓ Which region is nearest your machine? Why do providers build regions in India, close to Indian users?
+❓ Which region is nearest your machine? Why do providers build regions in many countries, close to their users?
 
 ### D4 · Network: the open door
 ```bash
@@ -101,7 +101,7 @@ Your machine is one rented computer. Find the same kind of machine at the three 
 | Price page | A: [Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) · B: free · C: see AWS EC2 | [EC2 on-demand](https://aws.amazon.com/ec2/pricing/on-demand/) | [Linux VMs](https://azure.microsoft.com/en-in/pricing/details/virtual-machines/linux/) | [VM pricing](https://cloud.google.com/compute/vm-instance-pricing) |
 | Smallest machine with 2 vCPUs: its name | | | | |
 | Memory (GB) | from Part B | | | |
-| Price per hour (USD), Mumbai region where offered | | | | |
+| Price per hour (USD), N. Virginia region where offered | | | | |
 | Free tier (what, how long) | | | | |
 
 📖 vCPU = one virtual CPU, a share of a real core. Every provider rents the same three things you measured: CPU, memory, disk.

@@ -16,7 +16,7 @@ Pick the way your teacher gives you:
 ### Step 2 · Pick the region
 Top-right, next to your name, choose the region:
 - AWS Academy: **US East (N. Virginia)**, the region Learner Lab allows.
-- Own account: **Asia Pacific (Mumbai)**.
+- Own account: **US East (N. Virginia)**.
 
 📖 A region is a group of AWS data centres in one area. Your machine runs there.
 

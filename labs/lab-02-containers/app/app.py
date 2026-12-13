@@ -39,7 +39,7 @@ TOTAL = len(ALL_SEATS)
 HOST = socket.gethostname()
 STARTED = datetime.now().strftime("%H:%M:%S")
 
-app = FastAPI(title="Anirudh Live: booking app")
+app = FastAPI(title="Sabrina Carpenter Live: booking app")
 
 # ---- memory mode: a Python list, gone when the program stops ----
 memory_bookings: list[dict] = []

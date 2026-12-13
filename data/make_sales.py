@@ -14,7 +14,7 @@ The files (one row per ...):
   tickets.csv   ... seat sold: who bought it and when
 
 Patterns built in:
-  * Monsoon Nights is hot (sells out in minutes), Indie Fest is warm, Spring Finale
+  * Summer Nights is hot (sells out in minutes), Indie Fest is warm, Spring Finale
     never sells out;
   * bots join in the first seconds and make a large share of the traffic; the queue
     blocks most of their attempts, but some get through and buy Gold;
@@ -32,7 +32,7 @@ from pathlib import Path
 SEED = 2026
 HERE = Path(__file__).parent
 
-TIERS = [("Gold", 2500, "AB"), ("Silver", 1500, "CDE"), ("Bronze", 800, "FGHIJ")]
+TIERS = [("Gold", 100, "AB"), ("Silver", 60, "CDE"), ("Bronze", 32, "FGHIJ")]   # US dollars
 SEATS_PER_ROW = 50
 MAX_SEATS_PER_ACCOUNT = 4
 QUEUE_RATE = 25          # fans served per second
@@ -41,12 +41,12 @@ BOT_PASS = 0.006         # chance that one bot attempt slips past the queue's bo
 # id, name, concert day, sale day, human fans, bot accounts, attempts per bot,
 # mean arrival delay of a fan after 10:00:00 (s), how much fans value it (x ticket price)
 EVENTS = [
-    (1, "Monsoon Nights", date(2025, 8, 9), date(2025, 7, 12), 6000, 40, 100, 30, 1.6),
+    (1, "Summer Nights", date(2025, 8, 9), date(2025, 7, 12), 6000, 40, 100, 30, 1.6),
     (2, "Indie Fest", date(2025, 11, 15), date(2025, 10, 18), 2200, 25, 60, 90, 1.1),
     (3, "Spring Finale", date(2026, 2, 21), date(2026, 1, 24), 400, 6, 20, 1800, 0.9),
 ]
-CITIES = {"Vellore": 22, "Chennai": 30, "Bengaluru": 18, "Hyderabad": 10, "Mumbai": 8,
-          "Delhi": 6, "Kolkata": 6}
+CITIES = {"Memphis": 22, "Nashville": 30, "Atlanta": 18, "Chicago": 10, "New York": 8,
+          "Dallas": 6, "Los Angeles": 6}
 N_HUMANS = 7000
 
 
@@ -84,7 +84,7 @@ def main():
             delay = rng.expovariate(1 / mean_delay)
             tier = rng.choices([t for t, _, _ in TIERS], weights=[25, 35, 40])[0]
             qty = rng.choices([1, 2, 3, 4], weights=[45, 40, 10, 5])[0]
-            would_pay = round(price_of[tier] * value * rng.lognormvariate(0, 0.35) / 50) * 50
+            would_pay = round(price_of[tier] * value * rng.lognormvariate(0, 0.35) / 2) * 2
             queue.append([delay, uid, tier, qty, would_pay, False])
         for _ in range(n_bots):
             uid = f"U{len(users) + 1:05d}"

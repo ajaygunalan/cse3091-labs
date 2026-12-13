@@ -2,13 +2,13 @@
 
 [← All labs](../../README.md)
 
-You start with a web page that opens only on your own PC. To your computer, it calls itself *localhost*. To let your phone see it, you run the page through a *web server*, a program that hands pages to anyone who asks. But your PC sits inside VIT's private network, so you rent a machine in the *cloud*, a computer in someone else's data centre with a public internet address. Keeping your page online there, around the clock, is *web hosting*, and nginx is the server that does it.
+You start with a web page that opens only on your own PC. To your computer, it calls itself *localhost*. To let your phone see it, you run the page through a *web server*, a program that hands pages to anyone who asks. But your PC sits inside the campus private network, so you rent a machine in the *cloud*, a computer in someone else's data centre with a public internet address. Keeping your page online there, around the clock, is *web hosting*, and nginx is the server that does it.
 
 Next, your page needs a "Book a seat" button that really works. A separate program, the application, handles bookings. nginx passes booking requests to it: that's a *reverse proxy*, a front door that forwards each request to the right program behind it. To make bookings survive a restart, the application saves them in a *database*, a store on disk built for many records.
 
 Finally, you put your site *under load*: a script sends 1,000 simulated fans at the same moment, the way a real 10:00 ticket sale does. You watch it fail in two ways. Pages slow to a crawl, and some seats get sold twice.
 
-**The sale:** *Anirudh Live in Chennai*, 5,000 seats, tickets open at 10:00 AM. Then it is announced that Kavya Maran will join him on stage.
+**The sale:** *Sabrina Carpenter Live in Nashville*, 5,000 seats, the presale opens at 10:00 AM (Central). Then the news breaks: Taylor Swift joins her on stage.
 
 **You need:** a lab PC, your phone, and a GitHub account (free: sign up at github.com with any email).
 
@@ -21,7 +21,7 @@ Copy every command exactly; you never write code.
 On the lab PC, open a terminal (`Ctrl`+`Alt`+`T`) and paste:
 ```bash
 mkdir -p ~/lab1 && cd ~/lab1
-echo '<h1>Anirudh Live in Chennai</h1><p>Tickets open at 10:00 AM</p>' > index.html
+echo '<h1>Sabrina Carpenter Live in Nashville</h1><p>Tickets open at 10:00 AM</p>' > index.html
 xdg-open index.html
 ```
 Your page opens in the browser. Look at the address bar: it starts with `file://`, which means the browser read a file straight off this PC's disk.
@@ -42,7 +42,7 @@ Your page again, but now it came through a server: a program listening on *port*
 
 Now find the PC's address with `hostname -I` (in a second terminal) and try `http://<that address>:8000` on your phone.
 
-**Problem:** It most likely fails. And even when it works on campus, nobody outside VIT can reach it, because the PC sits inside VIT's private network with no public internet address. You need a machine with a public address: you **rent one from the cloud**.
+**Problem:** It most likely fails. And even when it works on campus, nobody outside the campus can reach it, because the PC sits inside the campus private network with no public internet address. You need a machine with a public address: you **rent one from the cloud**.
 
 Stop the server: `Ctrl`+`C`.
 
@@ -134,7 +134,7 @@ In Locust, set **Number of users = 10**, **Ramp up = 2**, and click **Start**. O
 |---|---|---|
 | 10 fans | a normal morning | |
 | 100 fans | 10:00 AM, the sale opens | |
-| 1,000 fans | ⚡ "Kavya joins Anirudh on stage!" | |
+| 1,000 fans | ⚡ "Taylor Swift joins Sabrina on stage!" | |
 
 Three lines on the charts tell the story:
 - **Requests per second**: how much work the site gets through. At some point it **stops rising**, no matter how many fans you add.
@@ -161,8 +161,8 @@ A list of seats sold to two, three or more fans. Under the rush, two fans checke
 Use your breaking point from Step 7.
 
 1. 50,000 fans arrive at 10:00. How many machines like yours do you need? *50,000 ÷ your breaking point = ___ machines.*
-2. **Buy them:** a server costs about ₹2 lakh, so ___ machines × ₹2 lakh = ₹___. They sit idle 364 days a year.
-3. **Rent them:** a similar 2-vCPU cloud machine costs about ₹4 an hour (AWS Mumbai, t3.medium, on-demand). For a 2-hour sale: ___ machines × 2 h × ₹4 = ₹___. You hand them back when the sale ends.
+2. **Buy them:** a server costs about $2,500, so ___ machines × $2,500 = $___. They sit idle 364 days a year.
+3. **Rent them:** a similar 2-vCPU cloud machine costs about $0.04 an hour (AWS N. Virginia, t3.medium, on-demand). For a 2-hour sale: ___ machines × 2 h × $0.04 = $___. You hand them back when the sale ends.
 
 That gap is why ticket sites rent: pay for the rush only while it lasts (*elasticity*, from Monday's lecture).
 
@@ -186,5 +186,5 @@ Through the form your teacher shares, send:
 | Phone shows a GitHub sign-in page | The port is still Private: Ports tab → right-click → Port Visibility → Public |
 | `502 Bad Gateway` after Step 5 | The application isn't running: run `start-app.sh` again and read `cat ~/app.log` |
 | Page shows "—" for seats | Normal before Step 5. After Step 5: hard-refresh (`Ctrl`+`Shift`+`R`) |
-| Codespace says "you are offline" on VIT WiFi | Tell your teacher (the campus firewall); use your phone's hotspot meanwhile |
+| Codespace says "you are offline" on campus WiFi | Tell your teacher (the campus firewall); use your phone's hotspot meanwhile |
 | Want to start the sale again from zero | `bash labs/lab-01-localhost-to-cloud/reset.sh`, then `start-app.sh database` |

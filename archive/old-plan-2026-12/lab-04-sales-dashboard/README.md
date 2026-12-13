@@ -2,7 +2,7 @@
 
 Ticket Rush has already run three concert sales, 500 seats each. The promoter asks: *"When did we sell out? Did bots win? Did we price it right?"* The answer is in 14,220 queue attempts and 1,291 tickets. Your job is to turn them into a dashboard she can read in one minute, and that ends in a decision.
 
-> Real-world hook: in the 2024 India concert sale crash, millions joined one ticket queue at the same second. Our numbers are smaller and entirely made up, but the questions are the same.
+> Real-world hook: in the November 2022 Taylor Swift presale, millions of fans hit one ticket site at the same moment. Our numbers are smaller and entirely made up, but the questions are the same.
 
 ## Aim
 Load the sales history into PostgreSQL (the ETL step), connect Metabase to it, and build a promoter dashboard: when each sale sold out, what share of the traffic was bots, demand against seats, and the price that would have filled each tier.
@@ -33,7 +33,7 @@ head -5 data/attempts.csv
 ```
 📖 CSV (a plain-text table) is how most business data travels.
 
-✅ Checkpoint: you should now see the header `attempt_id,event_id,user_id,joined_at,served_at,tier_wanted,seats_wanted,would_pay,outcome` and four attempts at `2025-07-12 10:00:00`, the first second of the Monsoon Nights sale.
+✅ Checkpoint: you should now see the header `attempt_id,event_id,user_id,joined_at,served_at,tier_wanted,seats_wanted,would_pay,outcome` and four attempts at `2025-07-12 10:00:00`, the first second of the Summer Nights sale.
 
 ### Step 2 · Regenerate it yourself
 ```bash
@@ -63,7 +63,7 @@ docker compose exec db psql -U rush -d rush -f /data/load_sales.sql
 ```bash
 docker compose exec db psql -U rush -d rush -c "SELECT e.name, COUNT(*) AS tickets, MAX(t.sold_at) - e.sale_opens_at AS last_sale_after FROM history.tickets t JOIN history.events e USING (event_id) GROUP BY e.name, e.sale_opens_at ORDER BY last_sale_after;"
 ```
-✅ Checkpoint: you should now see **Monsoon Nights** 500 tickets in about **2 minutes**, **Indie Fest** 500 in about **3 minutes**, and **Spring Finale** only **291** of 500, still selling five hours later.
+✅ Checkpoint: you should now see **Summer Nights** 500 tickets in about **2 minutes**, **Indie Fest** 500 in about **3 minutes**, and **Spring Finale** only **291** of 500, still selling five hours later.
 
 ### Step 6 · Start Metabase
 ```bash
@@ -126,9 +126,9 @@ Choose **Line**, x-axis `seconds_after_10am`, y-axis `tickets_sold`, series by `
 
 📖 A measure (a number) split by a dimension (a category). Here Metabase follows the `user_id` link into Users for you: a join without SQL.
 
-✅ Checkpoint: you should now see that about **40%** of Monsoon Nights' and Indie Fest's attempts came from bots. Save it to the same dashboard.
+✅ Checkpoint: you should now see that about **40%** of Summer Nights' and Indie Fest's attempts came from bots. Save it to the same dashboard.
 
-> Add a filter **Outcome = bought** and look again: bots were 40% of the traffic but made only a handful of purchases. Each one was 4 Gold seats, so bots still took **8%** of Monsoon Nights' Gold and **16%** of Indie Fest's. The queue's bot check blocked most of their attempts, not all.
+> Add a filter **Outcome = bought** and look again: bots were 40% of the traffic but made only a handful of purchases. Each one was 4 Gold seats, so bots still took **8%** of Summer Nights' Gold and **16%** of Indie Fest's. The queue's bot check blocked most of their attempts, not all.
 
 ### Step 12 · Chart 3: demand against seats
 **+ New → SQL query**:
@@ -146,7 +146,7 @@ Choose **Bar** with both `seats` and `seats_wanted_by_fans` as y-axis series. Sa
 
 📖 Supply (seats) against demand (seats humans asked for); bots are left out.
 
-✅ Checkpoint: you should now see Monsoon Nights' fans wanting about **27 times** the Gold seats on offer, and every Spring Finale bar barely above its seats (1.3–1.7×).
+✅ Checkpoint: you should now see Summer Nights' fans wanting about **27 times** the Gold seats on offer, and every Spring Finale bar barely above its seats (1.3–1.7×).
 
 ### Step 13 · Chart 4: the fair price
 **+ New → SQL query**:
@@ -174,7 +174,7 @@ Choose **Bar** with `ticket_price` and `fair_price` side by side. Save it to the
 
 📖 The fair (market-clearing) price: line fans up from the highest `would_pay` down; the price at which the seats run out is the price that fills the tier exactly.
 
-✅ Checkpoint: you should now see Monsoon Nights' fair Gold price near **₹7,350** against a ticket price of ₹2,500, and every Spring Finale fair price **below** its ticket price (Gold about ₹2,150).
+✅ Checkpoint: you should now see Summer Nights' fair Gold price near **$294** against a ticket price of $100, and every Spring Finale fair price **below** its ticket price (Gold about $86).
 
 ### Step 14 · Turn it into a decision
 Open **Attempts** again: **Count of rows** by **Outcome**, filtered to **Event → Name = Spring Finale**.
@@ -188,7 +188,7 @@ Open "Ticket Rush promoter dashboard", drag the four cards into a 2 × 2 grid an
 
 ## Output
 - The promoter dashboard with four charts: sell-out curve, bot share, demand against seats, fair price.
-- Three findings in one line each, e.g. "Monsoon Nights sold out in 2 minutes; fans would have paid 3× for Gold".
+- Three findings in one line each, e.g. "Summer Nights sold out in 2 minutes; fans would have paid 3× for Gold".
 
 ### Map what you built to Raj's IOA (Information-Oriented Architecture)
 | What you did | IOA term (Raj Ch 6) |

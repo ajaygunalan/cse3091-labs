@@ -1,6 +1,6 @@
 # Lab 5 · The 10:00:00 rush
 
-Lab 4 showed Monsoon Nights selling out in under 2 minutes, with most fans arriving in the first second. In the 2024 India concert sale crash, a ticket site went down at exactly that moment. Can one copy of Ticket Rush survive 500 fans tapping *Grab a seat* at once, without selling any seat twice? You will find out with a load test, fix the double-selling bug, then add copies behind a load balancer.
+Lab 4 showed Summer Nights selling out in under 2 minutes, with most fans arriving in the first second. In the November 2022 Taylor Swift presale, Ticketmaster buckled at exactly that moment. Can one copy of Ticket Rush survive 500 fans tapping *Grab a seat* at once, without selling any seat twice? You will find out with a load test, fix the double-selling bug, then add copies behind a load balancer.
 
 ## Aim
 Load-test one copy of the app and record its speed, errors and **seats sold twice**. Fix the seat claim so no seat can be sold twice. Then run three copies behind an nginx load balancer, repeat the test, and compare.

@@ -17,18 +17,18 @@ SQLITE_PATH = os.environ.get("SQLITE_PATH", "ticketrush-local.db")
 USING_POSTGRES = bool(DATABASE_URL)
 
 EVENT = {
-    "name": "Monsoon Nights Live",
+    "name": "Summer Nights Live",
     "venue": "Open-Air Theatre",
     "sale_opens": "10:00:00",
 }
 
 # Ten rows of 50 seats: A-B Gold, C-E Silver, F-J Bronze. 500 seats in all.
-TIERS = [("Gold", 2500, "AB"), ("Silver", 1500, "CDE"), ("Bronze", 800, "FGHIJ")]
+TIERS = [("Gold", 100, "AB"), ("Silver", 60, "CDE"), ("Bronze", 32, "FGHIJ")]
 SEATS_PER_ROW = 50
 
 
 def all_seats():
-    """(seat id, tier, price) for every seat, e.g. ("A-01", "Gold", 2500)."""
+    """(seat id, tier, price) for every seat, e.g. ("A-01", "Gold", 100)."""
     for tier, price, rows in TIERS:
         for row in rows:
             for n in range(1, SEATS_PER_ROW + 1):
@@ -39,7 +39,7 @@ SCHEMA = [
     """CREATE TABLE IF NOT EXISTS seats (
         id TEXT PRIMARY KEY,                  -- "C-14"
         tier TEXT NOT NULL,
-        price INTEGER NOT NULL,               -- rupees
+        price INTEGER NOT NULL,               -- US dollars
         status TEXT NOT NULL DEFAULT 'free' CHECK (status IN ('free', 'held', 'sold')),
         holder TEXT,                          -- who holds or bought it
         held_until DOUBLE PRECISION           -- Unix seconds; an old hold counts as free
