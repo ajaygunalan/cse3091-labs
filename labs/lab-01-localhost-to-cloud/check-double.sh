@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Step 8: ask the database which seats were sold more than once.
+# Step 8 (run on the rented machine): ask the database which seats were sold more than once.
 DB="$HOME/seats.db"
-command -v sqlite3 >/dev/null || sudo apt-get install -y -qq sqlite3 >/dev/null
+command -v sqlite3 >/dev/null || apt-get install -y -qq sqlite3 >/dev/null
 echo "Total bookings:"
 sqlite3 "$DB" "SELECT COUNT(*) FROM bookings;"
 echo

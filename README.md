@@ -7,9 +7,20 @@
 
 **Sabrina Carpenter Live in Nashville:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
 
+### Before you start (once, on the lab PC)
+
+Open a terminal (`Ctrl`+`Alt`+`T`) and paste:
+```bash
+git clone https://github.com/ajaygunalan/cse3091-labs ~/cse3091-labs
+echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
+docker run --rm hello-world
+bash ~/cse3091-labs/bin/lab-pull &
+```
+✅ `Hello from Docker!` appears. You start Floci, the AWS simulator, in Lab 1, Step 3.
+
 ### 1 · Build it
-1. 👉 **This week, Tuesday 8 December 2026:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
-2. [Containerising the stack: Docker, Docker Compose and PostgreSQL](labs/lab-02-containers/)
+1. 👉 **This week, Tuesday 15 December 2026:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
+2. 👉 **This week, Tuesday 15 December 2026:** [Containerising the stack: Docker, Docker Compose and PostgreSQL](labs/lab-02-containers/)
 3. Concurrency control: transactions, row locks and idempotent payments
 
 ### 2 · Scale it

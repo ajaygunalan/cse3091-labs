@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The AWS command line, run from its official container image, pointed at Floci (the AWS simulator on this PC).
+# Real AWS would need real keys; Floci accepts any ("test").
+exec docker run --rm -i --network host -v "$PWD":/aws \
+  -e AWS_ENDPOINT_URL="${AWS_ENDPOINT_URL:-http://localhost:4566}" \
+  -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test \
+  -e AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}" -e AWS_PAGER= \
+  public.ecr.aws/aws-cli/aws-cli:2.43.7 "$@"

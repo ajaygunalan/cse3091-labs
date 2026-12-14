@@ -2,7 +2,7 @@
 
 [← All labs](../../README.md)
 
-You start with a web page that opens only on your own PC. To your computer, it calls itself *localhost*. To let your phone see it, you run the page through a *web server*, a program that hands pages to anyone who asks. But your PC sits inside the campus private network, so you rent a machine in the *cloud*, a computer in someone else's data centre with a public internet address. Keeping your page online there, around the clock, is *web hosting*, and nginx is the server that does it.
+You start with a web page that opens only on your own PC. To your computer, it calls itself *localhost*. To let other people see it, you run the page through a *web server*, a program that hands pages to anyone who asks. But your PC sits inside the campus private network, so you rent a machine in the *cloud*, a computer in someone else's data center. Keeping your page online there, around the clock, is *web hosting*, and nginx is the server that does it.
 
 Next, your page needs a "Book a seat" button that really works. A separate program, the application, handles bookings. nginx passes booking requests to it: that's a *reverse proxy*, a front door that forwards each request to the right program behind it. To make bookings survive a restart, the application saves them in a *database*, a store on disk built for many records.
 
@@ -10,111 +10,161 @@ Finally, you put your site *under load*: a script sends 1,000 simulated fans at 
 
 **The sale:** *Sabrina Carpenter Live in Nashville*, 5,000 seats, the presale opens at 10:00 AM (Central). Then the presale link goes viral on social media.
 
-**You need:** a lab PC, your phone, and a GitHub account (free: sign up at github.com with any email).
-
-Copy every command exactly; you never write code.
+**You need:** a lab PC (Linux). Copy every command exactly; you never write code. Every step ends with a ✅ check: do not go on until you see it.
 
 ---
 
+## Before you start
+
+Skip this if you did it on the [front page](../../README.md). Otherwise, open a terminal (`Ctrl`+`Alt`+`T`) and paste:
+```bash
+git clone https://github.com/ajaygunalan/cse3091-labs ~/cse3091-labs
+echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
+docker run --rm hello-world
+bash ~/cse3091-labs/bin/lab-pull &
+```
+✅ `Hello from Docker!` appears. The last line downloads the lab's software in the background while you do Steps 1–2. If `hello-world` fails, call your teacher.
+
 ## Step 1 · A page on your own PC
 
-On the lab PC, open a terminal (`Ctrl`+`Alt`+`T`) and paste:
 ```bash
 mkdir -p ~/lab1 && cd ~/lab1
 echo '<h1>Sabrina Carpenter Live in Nashville</h1><p>Tickets open at 10:00 AM</p>' > index.html
 xdg-open index.html
 ```
-Your page opens in the browser. Look at the address bar: it starts with `file://`, which means the browser read a file straight off this PC's disk.
+✅ Your page opens in the browser. The address starts with `file://`: the browser read a file straight off this PC's disk.
 
-Now type that same address into your phone's browser.
+Now ask your neighbor to type that same address on **their** PC.
 
-**Problem:** The phone can't open it. The file lives only on this PC's disk, and no program is handing it out to anyone else. To be seen by others, a page needs a **server**.
+**Problem:** It fails on their PC. The file is only on your disk, and no program hands it out. To be seen by others, a page needs a **server**.
 
 ## Step 2 · Your first web server
 
-In the same terminal:
 ```bash
 python3 -m http.server 8000
 ```
-Open **http://localhost:8000** in the browser on the PC.
+Open **http://localhost:8000** in your browser. Find your PC's address in a second terminal:
+```bash
+hostname -I
+```
+Your address is the first number, for example `10.30.12.45`. Ask your neighbor to open `http://<your address>:8000` on their PC.
 
-Your page again, but now it came through a server: a program listening on *port* 8000 (a numbered door on the machine). The terminal prints one line for each request, e.g. `"GET / HTTP/1.1" 200`: the browser asked for `/`, and the server answered `200` (OK).
+✅ Your page opens on your neighbor's PC. Each visit prints one line in your terminal, for example `"GET / HTTP/1.1" 200`: the browser asked for `/`, and the server answered `200` (OK). The server listens on *port* 8000, a numbered door on the machine.
 
-Now find the PC's address with `hostname -I` (in a second terminal) and try `http://<that address>:8000` on your phone.
-
-**Problem:** It most likely fails. And even when it works on campus, nobody outside the campus can reach it, because the PC sits inside the campus private network with no public internet address. You need a machine with a public address: you **rent one from the cloud**.
+**Problem:** This works only inside the campus network. Your address starts with `10.` (or `172.`/`192.168.`), a *private* address: nobody outside the campus can reach it, and the page dies when you switch off the PC. You need a machine that is always on and that the internet can reach: you **rent one from the cloud**.
 
 Stop the server: `Ctrl`+`C`.
 
 ## Step 3 · Rent a computer in the cloud
 
-In Firefox, open a private window (`Ctrl`+`Shift`+`P`), sign in to **github.com**, and click:
+Today, the cloud is **Floci**, a free program that simulates Amazon Web Services (AWS) on your own PC. You use the same `aws` commands as on real AWS. Each machine you rent is a real Linux machine (Floci runs it as a container on your PC). Real AWS would give it a public internet address; Floci gives it doors (ports) on your lab PC instead.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ajaygunalan/cse3091-labs?quickstart=1)
-
-Then click **Create codespace**. It takes 2–3 minutes. A *Codespace* is a Linux machine that GitHub rents you on Microsoft's cloud (Azure), free for about 60 hours a month. When VS Code appears in the browser, use the **Terminal** at the bottom:
+**3a. Open your cloud account.** Start Floci, then check that it answers:
 ```bash
-cd labs/lab-01-localhost-to-cloud/site
-python3 -m http.server 8000
+docker run -d --name floci -u root -p 4566:4566 -v /var/run/docker.sock:/var/run/docker.sock \
+  -e FLOCI_SERVICES_EC2_SOCAT_IMAGE=alpine/socat:1.8.1.3 public.ecr.aws/floci/floci:2.6.0
+aws sts get-caller-identity
 ```
-Open the **Ports** tab (next to Terminal). Right-click port **8000** → **Port Visibility** → **Public**. Then copy the link in the *Forwarded Address* column and open it on your phone.
+✅ You see `"Account": "000000000000"`: your (simulated) AWS account. The first `aws` command takes about 30 seconds, because it downloads the AWS command line.
 
-The concert page on your phone, from a machine in a data centre. This is your first page on the internet.
+Open the **AWS console** in the browser: **http://localhost:4566/_floci/ui**. Keep this tab open.
 
-Now close the terminal (the 🗑 bin icon on the terminal panel) and refresh the page on your phone.
+**3b. Make a key and a firewall.** A *key pair* lets you log in without a password: AWS keeps the lock, you keep the key file. A *security group* is the machine's firewall: it lists the doors that may open.
+```bash
+cd ~/lab1
+aws ec2 create-key-pair --key-name lab1-key --query KeyMaterial --output text > lab1-key.pem
+chmod 600 lab1-key.pem
+SG=$(aws ec2 create-security-group --group-name lab1-web --description "Lab 1 web server" --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 22 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 80 --cidr 0.0.0.0/0
+```
+✅ Each `authorize` command prints `"Return": true`. Port 22 is for SSH (remote login), port 80 is for the web.
 
-**Problem:** It's gone. The Python server was just a program tied to your terminal window, and it died with the window. You need a proper web server that runs in the background all the time: **nginx**.
+**3c. Rent the machine.** An EC2 *instance* is one rented computer. You choose its operating system (the *AMI*, here Ubuntu 24.04) and its size (*t3.small*: 2 CPUs, 2 GB of memory).
+```bash
+aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small \
+  --key-name lab1-key --security-group-ids $SG \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lab1-web}]' \
+  --query 'Instances[0].InstanceId' --output text
+```
+It prints your instance ID, for example `i-0a1b2c3d4e5f67890`. In the console tab, open **Compute** (EC2): your machine `lab1-web` is in the list. Wait about 90 seconds, then:
+```bash
+lab-ports
+```
+✅ `lab-ports` shows an `SSH` line, for example `ssh -i <your key>.pem -p 2200 root@localhost`, and `port 80: http://localhost:30000`. Write down both numbers. If it says `not ready yet`, wait 20 seconds and run it again. (The rest of this sheet uses 2200 and 30000; use your own numbers if they differ.)
+
+**3d. Upload your site and log in.**
+```bash
+scp -P 2200 -i lab1-key.pem -r ~/cse3091-labs/labs/lab-01-localhost-to-cloud root@localhost:lab1
+ssh -i lab1-key.pem -p 2200 root@localhost
+```
+Type `yes` at the question about the host's fingerprint. Your prompt changes to `root@…`: you are now **inside the rented machine**. Run the same server as in Step 2, but on port 80:
+```bash
+apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+cd ~/lab1/site && python3 -m http.server 80
+```
+Open **http://\<your address\>:30000** in your browser (your PC address from Step 2). Ask your neighbor to open the same link.
+
+✅ The concert page, served by the rented machine. Your lab PC's door 30000 leads to the machine's door 80.
+
+Now close this terminal window (the ✕ at the top), and refresh the page.
+
+**Problem:** The page is gone. The Python server was a program tied to your SSH session, and it died with the window. You need a proper web server that runs in the background all the time: **nginx**.
 
 ## Step 4 · nginx, a real web server
 
-Open a new terminal (**Terminal → New Terminal**) and install nginx:
+Open a new terminal, log in again and install nginx:
 ```bash
-sudo apt-get update && sudo apt-get install -y nginx
-sudo service nginx start
+cd ~/lab1 && ssh -i lab1-key.pem -p 2200 root@localhost
+apt-get install -y -qq nginx > /dev/null && service nginx start
 ```
-In the **Ports** tab, make port **80** Public and open its link.
+✅ Refresh the page: "Welcome to nginx!". nginx listens on port 80, the standard web port.
 
-"Welcome to nginx!": nginx is listening on port 80, the standard web port. Now put the concert page in its place, with your name on it:
+Now put the concert page in its place, with your name on it:
 ```bash
-bash labs/lab-01-localhost-to-cloud/put-site.sh "Your Name" YOURREGNO
+bash ~/lab1/put-site.sh "Your Name" YOURREGNO
 ```
-Refresh: it's your concert page. **Close this terminal and refresh again: the page stays up.** nginx is a *service*, so it runs in the background, not inside your window.
+✅ Refresh: your concert page, with your name. **Close this terminal and refresh again: the page stays up.** nginx is a *service*: it runs in the background, not inside your window.
 
-Open a new terminal and watch nginx work live:
+Open a new terminal, log in, and watch nginx work live:
 ```bash
-sudo tail -f /var/log/nginx/access.log
+cd ~/lab1 && ssh -i lab1-key.pem -p 2200 root@localhost
+tail -f /var/log/nginx/access.log
 ```
-Ask a friend to scan the QR code on your page with their phone. Each visit appears as one line: their address, the file they asked for, and the answer (`200`). This log is what *hosting* is: a program answering requests, all day.
+Ask your neighbor to open your page (or scan its QR code with a phone on the campus Wi-Fi). ✅ Each visit adds one line: the time, the file asked for, and the answer (`200`). (Every line shows the same sender address: Floci's port forwarder, which carries each visit from your PC's door 30000 to the machine.) This log is what *hosting* is: a program that answers requests, all day.
 
-**Problem:** Type your name on the page and click **Book a seat**. It fails, and the log shows a `404` for `POST /api/book`. nginx can only hand out files that already exist. A booking needs a program that **thinks and remembers**. Press `Ctrl`+`C` to stop watching the log.
+**Problem:** Type your name on the page and click **Book a seat**. It fails, and the log shows `404` for `POST /api/book`. nginx can only hand out files that already exist. A booking needs a program that **thinks and remembers**. Press `Ctrl`+`C` to stop the log.
 
 ## Step 5 · The booking application, behind a reverse proxy
 
+Still inside the rented machine:
 ```bash
-bash labs/lab-01-localhost-to-cloud/start-app.sh memory
+bash ~/lab1/start-app.sh memory
 ```
-This starts the booking application (Python FastAPI) on port 8000, inside the machine. It also changes nginx's settings: files are still served by nginx, but every request to `/api/...` is **forwarded** to the application. nginx is now a *reverse proxy*. (Read the settings: `cat /etc/nginx/sites-enabled/default`.)
+This starts the booking application (Python FastAPI) on port 8000, inside the machine. It also changes nginx's settings: nginx still serves the files, but it **forwards** every request for `/api/...` to the application. nginx is now a *reverse proxy*. Read the settings: `cat /etc/nginx/sites-enabled/default`.
 
-Refresh your page. The seat count shows **5,000**. Book a seat: ✅ and the count drops. Book a few more and ask friends to book on yours.
+✅ The script prints `Booking app running in memory mode`. Refresh your page: it shows **5,000** seats left. Book a seat: the count drops. Ask your neighbor to book on your page too.
 
-Now restart the application (in a real company this happens with every update or crash):
+Now restart the application (a real company does this at every update or crash):
 ```bash
-bash labs/lab-01-localhost-to-cloud/start-app.sh memory
+bash ~/lab1/start-app.sh memory
 ```
-**Problem:** Refresh: back to 5,000. **Every booking is gone.** The application kept bookings in its *memory* (RAM), which is wiped when the program stops. Bookings must be saved to disk: in a **database**.
+**Problem:** Refresh: back to 5,000. **Every booking is gone.** The application kept the bookings in its *memory* (RAM), and the operating system wipes that memory when the program stops. Bookings must go to disk: into a **database**.
 
 ## Step 6 · A database: bookings that survive
 
 ```bash
-bash labs/lab-01-localhost-to-cloud/start-app.sh database
+bash ~/lab1/start-app.sh database
 ```
-Now every booking is saved in **SQLite**, a database that is a single file on disk (`~/seats.db`).
+Now the application saves every booking in **SQLite**, a database that is one file on disk (`~/seats.db`).
 
-Book 2–3 seats, restart the application (run the same command again) and refresh: **the bookings are still there.** Look inside the database yourself:
+Book 2–3 seats on your page. Restart the application (run the same command again) and refresh.
+
+✅ **The bookings are still there.** Look inside the database yourself:
 ```bash
 sqlite3 ~/seats.db "SELECT * FROM bookings;"
 ```
-Each row is one booking: number, seat, name, time. That's SQL, the language databases speak.
+Each row is one booking: number, seat, name, time. That language is SQL, the language of databases.
 
 You now have a real booking system on one rented machine: **page → nginx → application → database**.
 
@@ -122,39 +172,42 @@ You now have a real booking system on one rented machine: **page → nginx → a
 
 ## Step 7 · The crowd arrives
 
-Start the crowd. *Locust* is a load-testing tool: it runs thousands of simulated fans, each one opening the page, looking for a Fan Pit seat and clicking Book.
+*Locust* is a load-testing tool: it runs thousands of simulated fans. Each fan opens the page, looks for a Fan Pit seat and clicks **Book**. Open a new terminal **on the lab PC** (not inside the rented machine) and start the crowd, with your port from Step 3c:
 ```bash
-bash labs/lab-01-localhost-to-cloud/crowd.sh
+bash ~/cse3091-labs/labs/lab-01-localhost-to-cloud/crowd.sh 30000
 ```
-In the **Ports** tab, open port **8089** in the browser: Locust's live dashboard. Open a **second terminal** and run `htop`: the machine's CPU and memory, live.
+Open **http://localhost:8089**: Locust's live dashboard. In another terminal on the lab PC, watch your machine's CPU live:
+```bash
+docker stats $(docker ps -q --filter name=floci-aws-ec2-i)
+```
+(Floci runs your rented machine as a container, so `docker stats` shows its load. 200 % means both of its 2 CPUs are busy.)
 
-In Locust, set **Number of users = 10**, **Ramp up = 2**, and click **Start**. Open the **Charts** tab. Then raise the crowd with **Edit**:
+In Locust, set **Number of users = 10**, **Ramp up = 2**, and click **Start**. Open the **Charts** tab. After 30 seconds, click **Edit** and raise the crowd:
 
-| Crowd | When | Write down: requests/s, 95%ile response time (ms), failures (%) |
-|---|---|---|
-| 10 fans | a normal morning | |
-| 100 fans | 10:00 AM, the sale opens | |
-| 1,000 fans | ⚡ "The presale link goes viral!" | |
+| Crowd | When | Requests/s | 95%ile response time (ms) | Failures (%) |
+|---|---|---|---|---|
+| 10 fans | a normal morning | | | |
+| 100 fans (ramp 10) | 10:00 AM, the sale opens | | | |
+| 1,000 fans (ramp 100) | ⚡ "The presale link goes viral!" | | | |
 
-Three lines on the charts tell the story:
-- **Requests per second**: how much work the site gets through. At some point it **stops rising**, no matter how many fans you add.
+✅ Three lines on the charts tell the story:
+- **Requests per second**: how much work the site gets through. At some point it **stops rising**, however many fans you add.
 - **Response time (95th percentile)**: how long the slowest 5 % of fans wait. It climbs from milliseconds to **seconds**.
-- **Failures**: open the **Failures** tab. You'll see `Database error: database is locked` (SQLite saves only one booking at a time, so the others wait in line until they give up) and timeouts (fans who waited more than 5 seconds).
+- **Failures**: open the **Failures** tab. You see `Database error: database is locked` (SQLite saves only one booking at a time, so the others wait in line until they give up) and timeouts (fans who waited more than 5 seconds).
 
-In `htop`, the CPU bars sit near 100 %.
-
-**Problem:** One machine has a ceiling. Write down the crowd size where response time first went above 1 second: that's your **breaking point**. Click **Stop** in Locust, then `Ctrl`+`C` in its terminal.
+**Problem:** One machine has a ceiling. Write down the crowd size where the 95%ile response time first went above 1 second: that is your **breaking point**. Click **Stop** in Locust, then press `Ctrl`+`C` in its terminal and in the `docker stats` terminal.
 
 ## Step 8 · The worse problem: seats sold twice
 
+Inside the rented machine:
 ```bash
-bash labs/lab-01-localhost-to-cloud/check-double.sh
+bash ~/lab1/check-double.sh
 ```
-A list of seats sold to two, three or more fans. Under the rush, two fans checked the same seat at the same moment, both saw "free", and both bookings were saved. In a real sale that's angry fans at the gate, refunds and headlines.
+✅ A list of seats sold to two, three or more fans. Under the rush, two fans checked the same seat at the same moment, both saw "free", and the application saved both bookings. In a real sale that means angry fans at the gate, refunds and headlines.
 
 **Problem:** The crowd broke two different things:
-1. **Speed**: slow pages and errors. Fixed by more machines sharing the work (Scale it, Labs 4–5).
-2. **Correctness**: the same seat sold twice. Fixed by locking the seat before selling it (Lab 3).
+1. **Speed**: slow pages and errors. More machines that share the work fix it (Scale it, Labs 4–5).
+2. **Correctness**: the same seat sold twice. Locking the seat before selling it fixes it (Lab 3).
 
 ## Step 9 · The business maths
 
@@ -162,9 +215,22 @@ Use your breaking point from Step 7.
 
 1. 50,000 fans arrive at 10:00. How many machines like yours do you need? *50,000 ÷ your breaking point = ___ machines.*
 2. **Buy them:** a server costs about $2,500, so ___ machines × $2,500 = $___. They sit idle 364 days a year.
-3. **Rent them:** a similar 2-vCPU cloud machine costs about $0.04 an hour (AWS N. Virginia, t3.medium, on-demand). For a 2-hour sale: ___ machines × 2 h × $0.04 = $___. You hand them back when the sale ends.
+3. **Rent them:** a 2-vCPU cloud machine like yours costs about $0.02 an hour (AWS US East (N. Virginia), t3.small, on-demand). For a 2-hour sale: ___ machines × 2 h × $0.02 = $___. You give them back when the sale ends.
 
-That gap is why ticket sites rent: pay for the rush only while it lasts (*elasticity*, from Monday's lecture).
+✅ Your two totals differ by a factor of thousands. That gap is why ticket sites rent: they pay for the rush only while it lasts (*elasticity*, from Monday's lecture).
+
+## ⚡ Stretch (optional): a machine that builds itself
+
+In Steps 3–4 you typed every install by hand. Real AWS can run a script at the machine's first boot: *UserData*. On the lab PC:
+```bash
+cd ~/lab1
+printf '#!/bin/bash\nuntil command -v sshd >/dev/null; do sleep 2; done\napt-get update -qq && apt-get install -y -qq nginx\necho "<h1>Built by UserData</h1>" > /var/www/html/index.html\nservice nginx start\n' > boot.sh
+aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small --key-name lab1-key \
+  --security-group-ids $(aws ec2 describe-security-groups --group-names lab1-web --query 'SecurityGroups[0].GroupId' --output text) \
+  --user-data "$(cat boot.sh)" --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lab1-auto}]' \
+  --query 'Instances[0].InstanceId' --output text
+```
+Wait 2 minutes, run `lab-ports`, and open the new machine's port 80 link. ✅ "Built by UserData", and you never logged in. Question: what would you change in `boot.sh` to set up the whole booking site? Lab 2 answers it in a better way.
 
 ## Submit
 
@@ -176,15 +242,25 @@ Through the form your teacher shares, send:
 
 ## Before you leave
 
-1. Bottom-left **Codespaces** menu → **Stop Current Codespace** (saves your free hours).
-2. Close the private Firefox window.
+If Lab 2 comes next, keep everything running. Otherwise, on the lab PC, give the machines back and stop Floci:
+```bash
+cd ~/lab1
+aws ec2 terminate-instances --instance-ids $(aws ec2 describe-instances --query 'Reservations[].Instances[].InstanceId' --output text)
+docker rm -f floci floci-aws-ui
+```
 
 ## Stuck?
 
 | You see | Do this |
 |---|---|
-| Phone shows a GitHub sign-in page | The port is still Private: Ports tab → right-click → Port Visibility → Public |
-| `502 Bad Gateway` after Step 5 | The application isn't running: run `start-app.sh` again and read `cat ~/app.log` |
+| `docker: permission denied` | Your account cannot use Docker: call your teacher |
+| `docker: Conflict. The container name "/floci" is already in use` | Floci already runs: go on with the next command |
+| `Could not connect to the endpoint URL` | Floci is not running: run the `docker run … floci` command of Step 3a again |
+| `lab-ports` says `not ready yet` for more than 3 minutes | The machine cannot download its software: `docker logs floci 2>&1 \| tail`, and call your teacher |
+| `ssh: Connection refused` or `Connection closed` | The machine is still starting: wait 30 s, run `lab-ports`, try again |
+| `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED` | A new machine got an old port number: `ssh-keygen -R "[localhost]:2200"` (your port), then log in again |
+| Page does not open on your neighbor's PC | Use your PC address (`hostname -I`), not `localhost`. Your neighbor's `localhost` is their own PC |
+| `502 Bad Gateway` after Step 5 | The application is not running: run `start-app.sh` again and read `cat ~/app.log` |
+| nginx does not start in Step 4 | The Python server of Step 3 still holds port 80: `pkill -f http.server`, then `service nginx start` |
 | Page shows "—" for seats | Normal before Step 5. After Step 5: hard-refresh (`Ctrl`+`Shift`+`R`) |
-| Codespace says "you are offline" on campus WiFi | Tell your teacher (the campus firewall); use your phone's hotspot meanwhile |
-| Want to start the sale again from zero | `bash labs/lab-01-localhost-to-cloud/reset.sh`, then `start-app.sh database` |
+| Want to start the sale again from zero | Inside the machine: `bash ~/lab1/reset.sh`, then `bash ~/lab1/start-app.sh database` |

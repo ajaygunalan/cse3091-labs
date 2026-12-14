@@ -1,8 +1,8 @@
-# Plan 1: three containers, the database is SQLite inside the app container.
+# Plan 1: two containers, the database is SQLite inside the app container.
 services:
   web:                       # nginx + the concert page (built from web/Dockerfile)
     build: ./web
-    ports: ["80:80"]         # the machine's port 80 → the container's port 80
+    ports: ["8080:80"]       # the lab PC's port 8080 → the container's port 80
     depends_on: [app]
   app:                       # the booking app (built from app/Dockerfile)
     build: ./app

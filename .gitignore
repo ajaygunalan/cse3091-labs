@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 *.db
 .pytest_cache/
+
+# Lab 2 stretch: the Terraform binary and state students create
+labs/lab-02-containers/terraform/terraform
+labs/lab-02-containers/terraform/.terraform*
+labs/lab-02-containers/terraform/terraform.tfstate*
+labs/lab-02-containers/terraform/tf.zip
