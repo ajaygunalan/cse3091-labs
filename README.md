@@ -3,7 +3,7 @@
 **Lab: AB1-206**
 
 ![A concert crowd at Bridgestone Arena, Nashville](labs/lab-01-localhost-to-cloud/site/nashville-crowd.jpg)
-<sub>Photo: Hart1300caleigh, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jonas_Brothers_Nashville_Concert.jpg) (cropped).</sub>
+<sub>Photo: Hart1300caleigh, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jonas_Brothers_Nashville_Concert.jpg).</sub>
 
 **Sabrina Carpenter Live in Nashville:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
 
