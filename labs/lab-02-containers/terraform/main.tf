@@ -65,6 +65,8 @@ resource "aws_instance" "web" {
     until command -v sshd >/dev/null; do sleep 2; done   # wait until the machine's own setup ends
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx
     echo "<h1>Sabrina Carpenter Live in Nashville</h1><p>Web server ${count.index + 1}, built by Terraform</p>" > /var/www/html/index.html
+    # Floci's metadata relay already uses port 80 (on 169.254.169.254), so nginx listens on the machine's own address
+    sed -i "s/listen 80 default_server;/listen $(hostname -I | cut -d' ' -f1):80 default_server;/" /etc/nginx/sites-enabled/default
     service nginx start
   SCRIPT
   tags = { Name = "tf-web-${count.index + 1}" }
