@@ -331,13 +331,14 @@ Check: the totals differ by thousands of times. You pay for the rush only while 
 In Step 3 you set up the machine by hand. A start-up script (*UserData*) can do it for you at the first boot. On the lab PC:
 ```bash
 cd ~/lab1
-printf '#!/bin/bash\nuntil command -v sshd >/dev/null; do sleep 2; done\napt-get update -qq && apt-get install -y -qq nginx\necho "<h1>Built by UserData</h1>" > /var/www/html/index.html\nservice nginx start\n' > boot.sh
+printf '#!/bin/bash\nuntil command -v sshd >/dev/null; do sleep 2; done\napt-get update -qq && apt-get install -y -qq nginx\necho "<h1>Built by UserData</h1>" > /var/www/html/index.html\npkill -f TCP-LISTEN:80,\nservice nginx start\n' > boot.sh
 aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small --key-name lab1-key \
   --security-group-ids $(aws ec2 describe-security-groups --group-names lab1-web --query 'SecurityGroups[0].GroupId' --output text) \
   --user-data "$(cat boot.sh)" --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lab1-auto}]' \
   --query 'Instances[0].InstanceId' --output text
 ```
 - `printf … > boot.sh` writes the start-up script: install nginx, write a page, start nginx.
+- `pkill -f TCP-LISTEN:80,` stops a Floci helper that holds door 80 on a Mac, so nginx can start there.
 - `--user-data "$(cat boot.sh)"` gives the script to the new machine.
 
 Wait 2 minutes, run `lab-ports`, and open the new port 80 link. Check: "Built by UserData". Question: what would you add to `boot.sh` for the full booking site?

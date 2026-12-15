@@ -14,6 +14,7 @@ python3 -c "import fastapi, uvicorn" 2>/dev/null || { echo "Installing the app's
 # stop the old copy of the app, if one is running
 pkill -f "uvicorn app:app" 2>/dev/null && echo "Stopped the running app." || true
 pkill -f "http.server" 2>/dev/null || true
+$SUDO pkill -f "TCP-LISTEN:80," 2>/dev/null || true   # Floci on a Mac: its metadata relay holds port 80; nginx needs it
 sleep 1
 
 # start the app in the background, so closing the terminal doesn't stop it
@@ -39,7 +40,7 @@ server {
     }
 }
 NGINX
-$SUDO nginx -t -q && ($SUDO service nginx reload >/dev/null 2>&1 || $SUDO nginx)
+$SUDO nginx -t -q && ($SUDO service nginx restart >/dev/null 2>&1 || $SUDO nginx)
 
 for i in $(seq 1 20); do curl -sf localhost/api/seats >/dev/null && break; sleep 0.5; done
 if curl -s localhost/api/seats | grep -q '"mode"'; then

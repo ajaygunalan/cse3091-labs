@@ -4,6 +4,9 @@ found=
 for c in $(docker ps --filter label=io.floci.service=ec2 --format '{{.Names}}' | grep -v -- '-fwd-' | sort); do
   id=${c#floci-aws-ec2-}
   ssh=$(docker port "$c" 22/tcp 2>/dev/null | head -1 | sed 's/.*://')
+  # On a Mac, Floci's metadata relay (socat) holds port 80 on the machine, so a web server cannot start.
+  # The labs do not use it: stop it. (On Linux it uses another port and this matches nothing.)
+  docker exec "$c" pkill -f 'TCP-LISTEN:80,' >/dev/null 2>&1
   echo "$id"
   if [ -n "$ssh" ] && ssh-keyscan -T 3 -p "$ssh" 127.0.0.1 2>/dev/null | grep -q ssh; then
     echo "   SSH  : ssh -i <your key>.pem -p $ssh root@localhost"
