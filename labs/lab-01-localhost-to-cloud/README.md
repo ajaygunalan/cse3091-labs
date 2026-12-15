@@ -77,7 +77,7 @@ Check: the page opens on your neighbor's PC. The server prints a line like `"GET
 
 ## Step 3 · Cloud hosting on EC2: rent a computer in the cloud
 
-Your PC cannot stay on for every fan. So you rent a computer from a cloud company, AWS. In this lab, Floci plays AWS on your own PC, so it costs nothing.
+Your PC cannot stay on for every user. So you rent a computer from a cloud company, AWS. In this lab, Floci plays AWS on your own PC, so it costs nothing.
 
 ### 3a · Start the cloud (Floci, a simulated AWS)
 
