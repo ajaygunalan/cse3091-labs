@@ -181,6 +181,8 @@ cat main.tf
 ./terraform init
 ./terraform apply
 ```
+> 🍎 Mac: in line 2, write `darwin_arm64` for `linux_amd64` (`darwin_amd64` on an Intel Mac)
+
 Type `yes`. ✅ `Apply complete! Resources: 2 added` (a firewall and one machine). Wait 2 minutes, run `lab-ports`, and open the new machine's port 80 link: "Web server 1, built by Terraform".
 
 Now ask for three machines, and watch Terraform add only the missing two:

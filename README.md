@@ -16,6 +16,8 @@ echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
 docker run --rm hello-world
 bash ~/cse3091-labs/bin/lab-pull &
 ```
+> 🍎 Mac: open a terminal with `Cmd`+`Space`, "Terminal"; in line 2, write `~/.zshrc` for `~/.bashrc` (both times)
+
 ✅ `Hello from Docker!` appears. You start Floci, the AWS simulator, in Lab 1, Step 3.
 
 ### 1 · Build it

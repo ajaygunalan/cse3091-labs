@@ -23,6 +23,8 @@ echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
 docker run --rm hello-world
 bash ~/cse3091-labs/bin/lab-pull &
 ```
+> 🍎 Mac: open a terminal with `Cmd`+`Space`, "Terminal"; in line 2, write `~/.zshrc` for `~/.bashrc` (both times)
+
 ✅ `Hello from Docker!` appears. The last line downloads the lab's software in the background while you do Steps 1–2. If `hello-world` fails, call your teacher.
 
 ## Step 1 · A page on your own PC
@@ -32,6 +34,8 @@ mkdir -p ~/lab1 && cd ~/lab1
 echo '<h1>Sabrina Carpenter Live in Nashville</h1><p>Tickets open at 10:00 AM</p>' > index.html
 xdg-open index.html
 ```
+> 🍎 Mac: `open index.html`
+
 ✅ Your page opens in the browser. The address starts with `file://`: the browser read a file straight off this PC's disk.
 
 Now ask your neighbor to type that same address on **their** PC.
@@ -47,6 +51,8 @@ Open **http://localhost:8000** in your browser. Find your PC's address in a seco
 ```bash
 hostname -I
 ```
+> 🍎 Mac: `ipconfig getifaddr en0`
+
 Your address is the first number, for example `10.30.12.45`. Ask your neighbor to open `http://<your address>:8000` on their PC.
 
 ✅ Your page opens on your neighbor's PC. Each visit prints one line in your terminal, for example `"GET / HTTP/1.1" 200`: the browser asked for `/`, and the server answered `200` (OK). The server listens on *port* 8000, a numbered door on the machine.
@@ -264,3 +270,5 @@ docker rm -f floci floci-aws-ui
 | nginx does not start in Step 4 | The Python server of Step 3 still holds port 80: `pkill -f http.server`, then `service nginx start` |
 | Page shows "—" for seats | Normal before Step 5. After Step 5: hard-refresh (`Ctrl`+`Shift`+`R`) |
 | Want to start the sale again from zero | Inside the machine: `bash ~/lab1/reset.sh`, then `bash ~/lab1/start-app.sh database` |
+
+> 🍎 Mac: for `hostname -I`, run `ipconfig getifaddr en0`; hard-refresh is `Cmd`+`Shift`+`R`
