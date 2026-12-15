@@ -34,7 +34,7 @@ bash ~/cse3091-labs/bin/lab-pull &
 
 Check: you see `Hello from Docker!`. Docker works. If not, call your teacher.
 
-## Step 1 · A page on your own PC
+## Step 1 · localhost: a page on your own PC
 
 Every website starts as a file. You make the concert page on your own PC and open it in your browser.
 
@@ -53,7 +53,7 @@ Check: the page opens. The address starts with `file://`: the browser reads it f
 
 **Problem →** Your neighbor types the same address on their PC. It fails: the file is only on your disk. You need a **server**.
 
-## Step 2 · Your first web server
+## Step 2 · A web server (Python http.server)
 
 A web server waits for visitors and gives them the page. You start one on your PC, and your neighbor visits it.
 
@@ -75,11 +75,13 @@ Check: the page opens on your neighbor's PC. The server prints a line like `"GET
 
 **Problem →** It works only on the campus network, and only while your PC is on. You need an always-on computer: **rent one in the cloud**. Stop the server: `Ctrl`+`C`.
 
-## Step 3 · Rent a computer in the cloud
+## Step 3 · Cloud hosting on EC2: rent a computer in the cloud
 
 Your PC cannot stay on for every fan. So you rent a computer from a cloud company, AWS. In this lab, Floci plays AWS on your own PC, so it costs nothing.
 
-**3a. Start the cloud.** First, start Floci. Then ask it "who am I?" to see that it answers.
+### 3a · Start the cloud (Floci, a simulated AWS)
+
+First, start Floci. Then ask it "who am I?" to see that it answers.
 ```bash
 docker run -d --name floci -u root -p 4566:4566 -v /var/run/docker.sock:/var/run/docker.sock \
   -e FLOCI_SERVICES_EC2_SOCAT_IMAGE=alpine/socat:1.8.1.3 public.ecr.aws/floci/floci:2.6.0
@@ -98,7 +100,9 @@ Check: you see `"Account": "000000000000"`. The cloud is ready.
 
 You can also look at the AWS console: **http://localhost:4566/_floci/ui**.
 
-**3b. Get a key and a firewall.** The cloud answers. Now you need a way in, and a guard at the door. The key logs you in. The firewall (security group) opens only two doors:
+### 3b · Key pair and security group (login key and firewall)
+
+The cloud answers. Now you need a way in, and a guard at the door. The key logs you in. The firewall (security group) opens only two doors:
 - port 22, the login door (SSH: you type commands on the machine from your PC).
 - port 80, the web door (HTTP: browsers ask for your page here).
 ```bash
@@ -122,7 +126,9 @@ The first four lines print nothing. Each `authorize` line prints:
 
 Check: both `authorize` lines print `"Return": true`.
 
-**3c. Rent the computer.** You have a key and a firewall. Now rent one Ubuntu machine that uses them. Floci then gives you two doors on your PC that lead to it.
+### 3c · Launch an EC2 instance (rent the machine)
+
+You have a key and a firewall. Now rent one Ubuntu machine that uses them. Floci then gives you two doors on your PC that lead to it.
 ```bash
 aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small \
   --key-name lab1-key --security-group-ids $SG \
@@ -153,7 +159,9 @@ Check: you see both doors. Write down both numbers. This sheet uses 2200 and 300
 
 `not ready yet`? Wait 20 seconds and run `lab-ports` again.
 
-**3d. Put your page on it.** The machine is on, but it is empty. Copy the lab files up, log in through the login door, and start the same server as in Step 2.
+### 3d · Upload with scp, log in with SSH
+
+The machine is on, but it is empty. Copy the lab files up, log in through the login door, and start the same server as in Step 2.
 ```bash
 scp -P 2200 -i lab1-key.pem -r ~/cse3091-labs/labs/lab-01-localhost-to-cloud root@localhost:lab1
 ssh -i lab1-key.pem -p 2200 root@localhost
@@ -175,7 +183,7 @@ Check: the concert page opens at **http://localhost:30000**. Your neighbor opens
 
 **Problem →** Close the login window (✕) and refresh. The page is gone: the server died with the window. You need **nginx**, a server that keeps running in the background.
 
-## Step 4 · nginx, a real web server
+## Step 4 · nginx, a real web server (runs in the background)
 
 Real websites use a web server that runs in the background, such as nginx. It keeps running when you log out. It also writes a line in a log for each visit.
 
@@ -230,7 +238,7 @@ bash ~/lab1/start-app.sh memory
 ```
 **Problem →** Refresh: back to 5,000. All bookings are gone, because memory is wiped when a program stops. You need a **database**.
 
-## Step 6 · A database: bookings that survive
+## Step 6 · SQLite database: bookings that survive
 
 A database saves data on disk, so it survives a restart. You use SQLite: the whole database is one file, `~/seats.db`.
 
@@ -252,7 +260,7 @@ You now have **page → nginx → application → database** on one rented machi
 
 **Problem →** It works for a few friends. What happens at 10:00 AM, when thousands click at once?
 
-## Step 7 · The crowd arrives
+## Step 7 · Load test with Locust: the crowd arrives
 
 You cannot call 1,000 friends. Locust is a program that plays a crowd of pretend fans. They all open the page and book seats at the same time.
 
@@ -287,7 +295,7 @@ Check:
 
 **Problem →** One machine has a limit. Your **breaking point** is the crowd where the 95%ile time first goes above 1 second. Write it down. Click **Stop**, then `Ctrl`+`C` in both terminals.
 
-## Step 8 · The worse problem: seats sold twice
+## Step 8 · Race condition: seats sold twice
 
 Slow pages are bad. Wrong bookings are worse. Ask the database if it sold a seat to two fans.
 
@@ -306,7 +314,7 @@ Check: you see seats sold to two or more fans. Two fans saw the same seat "free"
 1. **Speed**: more machines fix it (Labs 4–5).
 2. **Correctness**: locking the seat fixes it (Lab 3).
 
-## Step 9 · The business maths
+## Step 9 · Elasticity: buy or rent?
 
 How many machines do you need, and should you buy them or rent them? Use your breaking point from Step 7.
 
