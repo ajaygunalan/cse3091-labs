@@ -5,7 +5,7 @@ for c in $(docker ps --filter label=io.floci.service=ec2 --format '{{.Names}}' |
   id=${c#floci-aws-ec2-}
   ssh=$(docker port "$c" 22/tcp 2>/dev/null | head -1 | sed 's/.*://')
   echo "$id"
-  if [ -n "$ssh" ] && ssh-keyscan -T 3 -p "$ssh" localhost 2>/dev/null | grep -q ssh; then
+  if [ -n "$ssh" ] && ssh-keyscan -T 3 -p "$ssh" 127.0.0.1 2>/dev/null | grep -q ssh; then
     echo "   SSH  : ssh -i <your key>.pem -p $ssh root@localhost"
   else
     echo "   SSH  : not ready yet (the machine is still starting; run lab-ports again in 20 s)"

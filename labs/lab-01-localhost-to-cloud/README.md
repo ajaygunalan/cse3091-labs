@@ -159,6 +159,8 @@ Check: you see both doors. Write down both numbers. This sheet uses 2200 and 300
 
 `not ready yet`? Wait 20 seconds and run `lab-ports` again.
 
+> 🍎 Mac (Apple chip): the machine runs through an emulator, so it takes 1–2 minutes to start.
+
 ### 3d · Upload with scp, log in with SSH
 
 The machine is on, but it is empty. Copy the lab files up, log in through the login door, and start the same server as in Step 2.
