@@ -16,7 +16,9 @@ Last, you put the site *under load*: 1,000 pretend fans click at the same moment
 
 ## Before you start
 
-Skip this if you did it on the [front page](../../README.md). Open a terminal (`Ctrl`+`Alt`+`T`) and paste:
+You need the lab files and Docker on your PC. Skip this if you did it on the [front page](../../README.md).
+
+Open a terminal (`Ctrl`+`Alt`+`T`) and paste:
 ```bash
 git clone https://github.com/ajaygunalan/cse3091-labs ~/cse3091-labs
 echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
@@ -25,11 +27,17 @@ bash ~/cse3091-labs/bin/lab-pull &
 ```
 > 🍎 Mac: open a terminal with `Cmd`+`Space`, "Terminal"; in line 2, write `~/.zshrc` for `~/.bashrc` (both times)
 
-Check: you see `Hello from Docker!`. If not, call your teacher.
+- `git clone` copies the lab files to `~/cse3091-labs`.
+- Line 2 lets you type the lab commands (`aws`, `lab-ports`) from any folder.
+- `docker run --rm hello-world` tests Docker.
+- `lab-pull &` downloads the lab images in the background.
+
+Check: you see `Hello from Docker!`. Docker works. If not, call your teacher.
 
 ## Step 1 · A page on your own PC
 
-Make a page and open it.
+Every website starts as a file. You make the concert page on your own PC and open it in your browser.
+
 ```bash
 mkdir -p ~/lab1 && cd ~/lab1
 echo '<h1>Sabrina Carpenter Live in Nashville</h1><p>Tickets open at 10:00 AM</p>' > index.html
@@ -37,46 +45,62 @@ xdg-open index.html
 ```
 > 🍎 Mac: `open index.html`
 
-Check: the page opens. The address starts with `file://`.
+- `mkdir -p ~/lab1 && cd ~/lab1` makes a folder and goes into it.
+- `echo '…' > index.html` writes the page into the file `index.html`.
+- `xdg-open` opens the file in your browser.
+
+Check: the page opens. The address starts with `file://`: the browser reads it from your disk.
 
 **Problem →** Your neighbor types the same address on their PC. It fails: the file is only on your disk. You need a **server**.
 
 ## Step 2 · Your first web server
 
-Start a web server, then find your PC's address in a second terminal.
+A web server waits for visitors and gives them the page. You start one on your PC, and your neighbor visits it.
+
+Start the server:
 ```bash
 python3 -m http.server 8000
 ```
+It prints `Serving HTTP on 0.0.0.0 port 8000`. The server waits for visitors on port 8000 (a port is a numbered door on a machine; each program listens on its own number).
+
+In a second terminal, find your PC's address:
 ```bash
 hostname -I
 ```
 > 🍎 Mac: `ipconfig getifaddr en0`
 
-The server prints `Serving HTTP on 0.0.0.0 port 8000`: it waits for visitors. Your address is the first number from `hostname -I`, for example `10.30.12.45`. Your neighbor opens `http://<your address>:8000`.
+Your address is the first number, for example `10.30.12.45`. Your neighbor opens `http://<your address>:8000`.
 
-Check: the page opens on your neighbor's PC. Each visit prints a line like `"GET / HTTP/1.1" 200` (200 = OK).
+Check: the page opens on your neighbor's PC. The server prints a line like `"GET / HTTP/1.1" 200` for each visit. `GET /` = "give me the page". `200` = OK.
 
 **Problem →** It works only on the campus network, and only while your PC is on. You need an always-on computer: **rent one in the cloud**. Stop the server: `Ctrl`+`C`.
 
 ## Step 3 · Rent a computer in the cloud
 
-Your page needs a computer that is always on. You rent one in the cloud and serve your page from it.
+Your PC cannot stay on for every fan. So you rent a computer from a cloud company, AWS. In this lab, Floci plays AWS on your own PC, so it costs nothing.
 
-**3a. Start the cloud.** Run Floci, a pretend AWS on your PC, and check that it answers.
+**3a. Start the cloud.** First, start Floci. Then ask it "who am I?" to see that it answers.
 ```bash
 docker run -d --name floci -u root -p 4566:4566 -v /var/run/docker.sock:/var/run/docker.sock \
   -e FLOCI_SERVICES_EC2_SOCAT_IMAGE=alpine/socat:1.8.1.3 public.ecr.aws/floci/floci:2.6.0
 aws sts get-caller-identity
 ```
-The `docker run` line prints a long code, such as `3f9c1e…`. It is the ID of your Floci container: Floci started.
+- `docker run -d` starts Floci in the background. `-p 4566:4566` opens its door 4566 on your PC.
+- `aws sts get-caller-identity` asks the cloud which account you use.
 
-Check: after about 30 seconds you see `"Account": "000000000000"`. This is your pretend AWS account: the cloud is ready.
-- `aws` says "Connection was closed"? Wait 5 seconds and run it again. Floci is still starting.
+You see:
+- A long code, such as `3f9c1e…`. It is the ID of the Floci container: Floci started.
+- After about 30 seconds, `"Account": "000000000000"`. It is your pretend AWS account.
+
+Check: you see `"Account": "000000000000"`. The cloud is ready.
+- `aws` says "Connection was closed"? Floci is still starting. Wait 5 seconds and run it again.
 - `docker run` says the name "floci" is in use? Run `docker rm -f floci` first.
 
-The AWS console is at **http://localhost:4566/_floci/ui**.
+You can also look at the AWS console: **http://localhost:4566/_floci/ui**.
 
-**3b. Get a key and a firewall.** The key logs you in. The firewall opens two doors: 22 (login) and 80 (web).
+**3b. Get a key and a firewall.** The cloud answers. Now you need a way in, and a guard at the door. The key logs you in. The firewall (security group) opens only two doors:
+- port 22, the login door (SSH: you type commands on the machine from your PC).
+- port 80, the web door (HTTP: browsers ask for your page here).
 ```bash
 cd ~/lab1
 aws ec2 create-key-pair --key-name lab1-key --query KeyMaterial --output text > lab1-key.pem
@@ -85,44 +109,67 @@ SG=$(aws ec2 create-security-group --group-name lab1-web --description "Lab 1 we
 aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 22 --cidr 0.0.0.0/0
 aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 80 --cidr 0.0.0.0/0
 ```
-The first four lines print nothing: the key goes into the file `lab1-key.pem`, and the firewall ID goes into `$SG`.
+- `create-key-pair … --query KeyMaterial --output text > lab1-key.pem` makes a key and saves its private half in the file `lab1-key.pem`.
+- `chmod 600` lets only you read the key. `ssh` refuses a key that others can read.
+- `SG=$(…)` makes the firewall and keeps its ID in `$SG` for the next lines.
+- `authorize-security-group-ingress … --port 22` opens one door. `--cidr 0.0.0.0/0` = from anywhere.
 
-Check: each `authorize` command prints `"Return": true` and its door (`"FromPort": 22`, then `80`). The door is open.
+The first four lines print nothing. Each `authorize` line prints:
+- `"Return": true` = the door is open.
+- `"FromPort": 22` (then `80`) = which door: 22 for login, 80 for the web.
+- `"CidrIpv4": "0.0.0.0/0"` = anyone may knock.
+- `"GroupId": "sg-…"` = your firewall's ID.
 
-**3c. Rent the computer.** Rent one Ubuntu machine, then write down its login door and web door.
+Check: both `authorize` lines print `"Return": true`.
+
+**3c. Rent the computer.** You have a key and a firewall. Now rent one Ubuntu machine that uses them. Floci then gives you two doors on your PC that lead to it.
 ```bash
 aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small \
   --key-name lab1-key --security-group-ids $SG \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lab1-web}]' \
   --query 'Instances[0].InstanceId' --output text
 ```
-You see one code that starts with `i-`. It is the ID of your rented machine.
+- `--image-id ami-ubuntu2404-amd64` = the machine runs Ubuntu 24.04.
+- `--instance-type t3.small` = a small machine: 2 CPUs, 2 GB memory.
+- `--key-name` and `--security-group-ids` = use your key and your firewall.
+- `--tag-specifications … Value=lab1-web` gives the machine the name `lab1-web`.
 
-Wait about 90 seconds, then:
+You see one code that starts with `i-`. It is the ID of your rented machine (instance).
+
+Wait about 90 seconds while it starts. Then ask for its doors:
 ```bash
 lab-ports
 ```
-Check: you see lines like these:
+You see lines like these:
 ```text
 i-0a1b2c3d4e5f
    SSH  : ssh -i <your key>.pem -p 2200 root@localhost
    port 80: http://localhost:30000
 ```
-2200 is your login door. 30000 is your web door. Write down both numbers. This sheet uses 2200 and 30000: use your own numbers.
+- `-p 2200` = your login door. It leads to door 22 on the machine.
+- `http://localhost:30000` = your web door. It leads to door 80 on the machine.
+
+Check: you see both doors. Write down both numbers. This sheet uses 2200 and 30000: use your own numbers.
 
 `not ready yet`? Wait 20 seconds and run `lab-ports` again.
 
-**3d. Put your page on it.** Copy the page up, log in, and start the server.
+**3d. Put your page on it.** The machine is on, but it is empty. Copy the lab files up, log in through the login door, and start the same server as in Step 2.
 ```bash
 scp -P 2200 -i lab1-key.pem -r ~/cse3091-labs/labs/lab-01-localhost-to-cloud root@localhost:lab1
 ssh -i lab1-key.pem -p 2200 root@localhost
 ```
-`scp` prints nothing. Type `yes` if `ssh` asks. Your prompt changes to `root@…`: you are on the rented machine.
+- `scp` copies files to the machine. `-P 2200` = login door, `-i lab1-key.pem` = your key, `-r` = the whole folder. It lands in `lab1` on the machine.
+- `ssh` logs you in through the same door with the same key.
+
+Type `yes` if `ssh` asks. Your prompt changes to `root@…`: you are on the rented machine. Now start the server:
 ```bash
 apt-get update -qq && apt-get install -y -qq python3 > /dev/null
 cd ~/lab1/site && python3 -m http.server 80
 ```
-The server prints `Serving HTTP on 0.0.0.0 port 80`. It waits for visitors.
+- `apt-get install … python3` installs Python on the machine. `-qq` and `> /dev/null` hide the long output.
+- `python3 -m http.server 80` serves the page on door 80, the web door.
+
+It prints `Serving HTTP on 0.0.0.0 port 80`. The server waits for visitors.
 
 Check: the concert page opens at **http://localhost:30000**. Your neighbor opens `http://<your address>:30000`.
 
@@ -130,41 +177,54 @@ Check: the concert page opens at **http://localhost:30000**. Your neighbor opens
 
 ## Step 4 · nginx, a real web server
 
-Open a new terminal, log in again and start nginx.
+Real websites use a web server that runs in the background, such as nginx. It keeps running when you log out. It also writes a line in a log for each visit.
+
+Open a new terminal, log in again and start nginx:
 ```bash
 cd ~/lab1 && ssh -i lab1-key.pem -p 2200 root@localhost
 apt-get install -y -qq nginx > /dev/null && service nginx start
 ```
-Check: refresh the page. You see "Welcome to nginx!".
+- `apt-get install … nginx` installs nginx.
+- `service nginx start` starts it in the background, on door 80.
 
-Put the concert page in its place, with your name:
+Check: refresh the page. You see "Welcome to nginx!": nginx answers now.
+
+Now put the concert page in its place, with your name:
 ```bash
 bash ~/lab1/put-site.sh "Your Name" YOURREGNO
 ```
-The script prints `✅ Your concert page is now in /var/www/html`.
+It prints `✅ Your concert page is now in /var/www/html`. That folder holds the files nginx gives out.
 
 Check: refresh. You see your concert page with your name. Close the terminal and refresh again: the page stays up.
 
-Open a new terminal, log in, and watch the visits live:
+Last, watch the visits live. Open a new terminal and log in:
 ```bash
 cd ~/lab1 && ssh -i lab1-key.pem -p 2200 root@localhost
 tail -f /var/log/nginx/access.log
 ```
-Check: your neighbor opens your page. Each visit adds one line with `200`.
+`tail -f` shows the end of the log and keeps adding new lines.
 
-**Problem →** Type your name and click **Book a seat**. It fails: the log shows `404` for `POST /api/book`. nginx only gives out files. A booking needs a **program**. Stop the log: `Ctrl`+`C`.
+Check: your neighbor opens your page. Each visit adds one line with `200` (OK).
+
+**Problem →** Type your name and click **Book a seat**. It fails: the log shows `404` (not found) for `POST /api/book`. nginx only gives out files. A booking needs a **program**. Stop the log: `Ctrl`+`C`.
 
 ## Step 5 · The booking application, behind a reverse proxy
 
-Start the booking application. nginx now forwards each booking request to the application, which books the seat. The application keeps the bookings in memory.
+A booking needs a program that picks a free seat and writes your name on it. That is the booking application. nginx still gives out the page, and it forwards each booking request to the application. nginx is now a *reverse proxy*.
+
+Start the application. For now it keeps the bookings in memory.
 ```bash
 bash ~/lab1/start-app.sh memory
 ```
-To see the forwarding rule: `cat /etc/nginx/sites-enabled/default`.
+The script starts the application and gives nginx the forwarding rule. It prints:
+- `✅ Booking app running in memory mode` = the application answers through nginx.
+- `"left":5000` = 5,000 seats are free.
 
-Check: the script prints `Booking app running in memory mode`. Refresh: **5,000** seats left. Book a seat: the count drops.
+To see the forwarding rule: `cat /etc/nginx/sites-enabled/default`. The `location /api/` part sends bookings to the application.
 
-Restart the application (companies do this at each update or crash):
+Check: refresh the page. You see **5,000** seats left. Book a seat: the count drops.
+
+Now restart the application. Companies do this at each update or crash.
 ```bash
 bash ~/lab1/start-app.sh memory
 ```
@@ -172,17 +232,21 @@ bash ~/lab1/start-app.sh memory
 
 ## Step 6 · A database: bookings that survive
 
-Start the application with a database. It saves each booking in SQLite, one file on disk (`~/seats.db`).
+A database saves data on disk, so it survives a restart. You use SQLite: the whole database is one file, `~/seats.db`.
+
+Start the application with the database:
 ```bash
 bash ~/lab1/start-app.sh database
 ```
-Book 2–3 seats. Run the same command again to restart, and refresh.
+It prints `✅ Booking app running in database mode`.
 
-Check: the bookings are still there. Look inside the database:
+Book 2–3 seats. Then run the same command again to restart the application, and refresh.
+
+Check: the bookings are still there. Now look inside the database:
 ```bash
 sqlite3 ~/seats.db "SELECT * FROM bookings;"
 ```
-Each row is one booking: number, seat, name, time.
+`SELECT * FROM bookings` = "show every row of the bookings table". Each row is one booking, such as `1|P-0001|Your Name|10:02:15.123`: number, seat, name, time.
 
 You now have **page → nginx → application → database** on one rented machine.
 
@@ -190,21 +254,31 @@ You now have **page → nginx → application → database** on one rented machi
 
 ## Step 7 · The crowd arrives
 
-Start a pretend crowd with Locust. Open a new terminal **on the lab PC** (not on the rented machine). Use your web door from Step 3c.
+You cannot call 1,000 friends. Locust is a program that plays a crowd of pretend fans. They all open the page and book seats at the same time.
+
+Open a new terminal **on the lab PC** (not on the rented machine). Start the crowd. Use your web door from Step 3c.
 ```bash
 bash ~/cse3091-labs/labs/lab-01-localhost-to-cloud/crowd.sh 30000
 ```
-Open **http://localhost:8089** (the Locust dashboard). In another lab PC terminal, watch the machine's CPU (200 % = both CPUs busy):
+It prints `The crowd attacks http://localhost:30000`. Open **http://localhost:8089**: this is the Locust dashboard.
+
+In another lab PC terminal, watch the machine's CPU:
 ```bash
 docker stats $(docker ps -q --filter name=floci-aws-ec2-i)
 ```
-In Locust, set **Number of users = 10**, **Ramp up = 2**, and click **Start**. Open the **Charts** tab. After 30 seconds, click **Edit** and raise the crowd:
+`docker stats` shows the machine's CPU and memory live. `CPU %` near 200 % = both CPUs are busy.
+
+In Locust, set **Number of users = 10** and **Ramp up = 2**, then click **Start**. Open the **Charts** tab. After 30 seconds, click **Edit** and raise the crowd. Fill in the table:
 
 | Crowd | When | Requests/s | 95%ile response time (ms) | Failures (%) |
 |---|---|---|---|---|
 | 10 fans | a normal morning | | | |
 | 100 fans (ramp 10) | 10:00 AM, the sale opens | | | |
 | 1,000 fans (ramp 100) | ⚡ "The presale link goes viral!" | | | |
+
+- **Requests/s** = how many requests the machine answers each second.
+- **95%ile response time** = 95 of each 100 fans wait less than this.
+- **Failures** = requests that got an error.
 
 Check:
 - **Requests/s** stops rising.
@@ -215,10 +289,17 @@ Check:
 
 ## Step 8 · The worse problem: seats sold twice
 
+Slow pages are bad. Wrong bookings are worse. Ask the database if it sold a seat to two fans.
+
 On the rented machine:
 ```bash
 bash ~/lab1/check-double.sh
 ```
+It prints three answers:
+- `Total bookings` = how many bookings the crowd made.
+- `Seats sold more than once` = each line is a seat and how many fans got it, such as `P-0001|3`.
+- `How many seats were sold twice or more` = the number of seats with this problem.
+
 Check: you see seats sold to two or more fans. Two fans saw the same seat "free" at the same moment, and both got it.
 
 **Problem →** The crowd broke two things:
@@ -227,7 +308,7 @@ Check: you see seats sold to two or more fans. Two fans saw the same seat "free"
 
 ## Step 9 · The business maths
 
-Use your breaking point from Step 7.
+How many machines do you need, and should you buy them or rent them? Use your breaking point from Step 7.
 
 1. 50,000 fans arrive at 10:00. *50,000 ÷ your breaking point = ___ machines.*
 2. **Buy:** ___ machines × $2,500 = $___. They sit idle 364 days a year.
@@ -237,7 +318,7 @@ Check: the totals differ by thousands of times. You pay for the rush only while 
 
 ## ⚡ Stretch (optional): a machine that builds itself
 
-A start-up script (*UserData*) installs everything at the first boot. On the lab PC:
+In Step 3 you set up the machine by hand. A start-up script (*UserData*) can do it for you at the first boot. On the lab PC:
 ```bash
 cd ~/lab1
 printf '#!/bin/bash\nuntil command -v sshd >/dev/null; do sleep 2; done\napt-get update -qq && apt-get install -y -qq nginx\necho "<h1>Built by UserData</h1>" > /var/www/html/index.html\nservice nginx start\n' > boot.sh
@@ -246,6 +327,9 @@ aws ec2 run-instances --image-id ami-ubuntu2404-amd64 --instance-type t3.small -
   --user-data "$(cat boot.sh)" --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lab1-auto}]' \
   --query 'Instances[0].InstanceId' --output text
 ```
+- `printf … > boot.sh` writes the start-up script: install nginx, write a page, start nginx.
+- `--user-data "$(cat boot.sh)"` gives the script to the new machine.
+
 Wait 2 minutes, run `lab-ports`, and open the new port 80 link. Check: "Built by UserData". Question: what would you add to `boot.sh` for the full booking site?
 
 ## Submit
@@ -258,7 +342,7 @@ Through your teacher's form, send:
 
 ## Before you leave
 
-If Lab 2 is next, keep everything running. If not, on the lab PC:
+If Lab 2 is next, keep everything running. If not, stop the rented machines and Floci. On the lab PC:
 ```bash
 cd ~/lab1
 aws ec2 terminate-instances --instance-ids $(aws ec2 describe-instances --query 'Reservations[].Instances[].InstanceId' --output text)
