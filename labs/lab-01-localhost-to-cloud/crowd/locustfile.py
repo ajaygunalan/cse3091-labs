@@ -36,3 +36,8 @@ class Fan(HttpUser):
                               name="book a seat", timeout=5, catch_response=True) as resp:
             if resp.status_code == 409:   # seat already sold: the system said no, correctly
                 resp.success()
+            elif resp.status_code >= 500:  # show the app's own error, e.g. "database is locked"
+                try:
+                    resp.failure(resp.json().get("error") or resp.status_code)
+                except Exception:
+                    resp.failure(f"{resp.status_code} {resp.reason}")

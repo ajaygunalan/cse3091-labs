@@ -159,7 +159,7 @@ Check: you see both doors. Write down both numbers. This sheet uses 2200 and 300
 
 `not ready yet`? Wait 20 seconds and run `lab-ports` again.
 
-> 🍎 Mac (Apple chip): the machine runs through an emulator, so it takes 1–2 minutes to start.
+> 🍎 Mac (Apple chip): the machine runs through an emulator, so it takes 2–4 minutes to start.
 
 ### 3d · Upload with scp, log in with SSH
 
