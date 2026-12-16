@@ -1,40 +1,40 @@
-# A two-person chat over the network. Take turns: the client types first.
-#   Server (waits for a friend):  python chat.py
-#   Client (calls the friend):    python chat.py <friend's IP address>
+# A two-person chat over the network. Take turns: User 2 types first.
+#   User 1 (server, waits):     python chat.py
+#   User 2 (client, connects):  python chat.py <User 1's IP address>
 import socket
 import sys
 
 PORT = 9000  # the door number both sides use
 
 if len(sys.argv) == 1:
-    # SERVER: open the door and wait for one friend to knock
+    # USER 1 = SERVER: open the door and wait for User 2 to knock
     door = socket.socket()
     door.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     door.bind(("0.0.0.0", PORT))  # 0.0.0.0 = every address this laptop has
     door.listen(1)
-    print(f"Waiting for a friend on port {PORT} ...")
-    line, friend = door.accept()  # a friend connected
-    print(f"{friend[0]} connected. Wait for their message.")
-    my_turn = False
+    print(f"User 1: waiting on port {PORT} ...")
+    line, address = door.accept()  # User 2 connected
+    print(f"User 2 connected from {address[0]}.")
+    me, other, my_turn = "User 1", "User 2", False
 else:
-    # CLIENT: knock on the friend's door (their IP address and the port)
+    # USER 2 = CLIENT: knock on User 1's door (IP address and port)
     line = socket.create_connection((sys.argv[1], PORT))
-    print("Connected. You type first.")
-    my_turn = True
+    print(f"Connected to User 1 at {sys.argv[1]}.")
+    me, other, my_turn = "User 2", "User 1", True
 
 while True:
     if my_turn:
         try:
-            text = input("you: ")
+            text = input(f"{me}: ")
         except EOFError:
             break
-        line.sendall(text.encode())  # send our message
+        line.sendall(text.encode())  # send a message
     else:
-        data = line.recv(1024)  # wait for their message
+        data = line.recv(1024)  # wait for a message
         if not data:
-            print("Your friend left.")
+            print(f"{other} left.")
             break
-        print("friend:", data.decode())
+        print(f"{other}: {data.decode()}")
     my_turn = not my_turn
 
 line.close()
