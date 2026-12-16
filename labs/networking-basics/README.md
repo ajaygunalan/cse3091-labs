@@ -48,7 +48,7 @@ Mac:
 python3 -m http.server 8000
 ```
 - `http` is a folder that comes with Python, and `server` is a file in it (`server.py`). Running it starts a small web server that shares this folder.
-- `8000` is the **port**: the door number where the server waits.
+- `8000` is the **port**: the number of the "door" where the server listens.
 - Windows asks "Allow access?": tick **both** boxes and click **Allow**. That pop-up is the **firewall**.
 
 In your browser, open `http://localhost:8000`. You see `hello.txt`; click it. `localhost` means "this same laptop".
@@ -87,7 +87,7 @@ http://<your IPv4 address>:8000
 ```
 Tap `hello.txt`. The server window now shows your **phone's** IP address. `200` means "here it is"; `404` means "no such file".
 
-Press **Ctrl + C** in the server window to stop it. Reload on the phone: it no longer opens, because nobody waits at the door.
+Press **Ctrl + C** in the server window to stop it. Reload on the phone: it no longer opens, because no server listens on port 8000.
 
 ---
 
@@ -104,7 +104,7 @@ Mac:
 curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/chat.py
 ```
 
-**User 1** (the server) waits at port 9000.
+**User 1 (server)** listens on port 9000.
 
 Windows:
 ```powershell
@@ -114,7 +114,7 @@ Mac:
 ```bash
 python3 chat.py
 ```
-**User 2** (the client) connects to User 1's IP address.
+**User 2 (client)** connects to User 1's IP address.
 
 Windows:
 ```powershell
@@ -130,7 +130,17 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ## 5. Is my server listening on its port? (`netstat`)
 
-Two of you on **one** hotspot: **User 1** runs the server from step 1, **User 2** tries to open it. So User 1's laptop is the **server** and User 2's laptop is the **client**. User 2 says "I can't open your page". Steps 5 to 9 find out why. **User 1** runs step 5; **User 2** runs steps 6 and 7.
+**The problem:** User 2 (client) types User 1's address, but the page does not open. Why? Each of the next steps checks one possible cause.
+
+**Set up:** you both join **one** hotspot. User 1 (server) starts the server from step 1.
+- User 1 (server): its laptop listens on port 8000 for requests.
+- User 2 (client): its laptop sends a request for the page.
+
+**Who runs what:**
+- Step 5, User 1 (server): is my server listening on port 8000?
+- Step 6, User 2 (client): can I reach the network at all?
+- Step 7, User 2 (client): does User 1's server reply?
+- Steps 8 and 9, either user: does a name resolve to an IP address, and which route does a request take?
 
 Windows:
 ```powershell
@@ -148,17 +158,17 @@ You see (Mac):
 ```
 Python  14411  ajay ...  TCP *:8000
 ```
-- User 1 runs this on their own laptop, the server. It checks that laptop's own doors, not User 2's.
-- `netstat` = *network status*: which doors on your laptop are open.
-- `0.0.0.0:8000 ... LISTENING`: a program waits at door 8000, on every address of this laptop. On a Mac, the line names the program: Python.
+- User 1 (server) runs this on its own laptop. It shows only that laptop's ports.
+- `netstat` = *network status*: which ports on your laptop are open.
+- `0.0.0.0:8000 ... LISTENING`: a program listens on port 8000, on every address of this laptop. On a Mac, the line names the program: Python.
 - Lines with `TIME_WAIT` are finished visits. Ignore them.
-- Break it: stop the server (Ctrl + C) and run the command again. Nothing prints: nobody waits at the door, so nobody can open your page.
+- Break it: stop the server (Ctrl + C) and run the command again. Nothing prints: no server listens on port 8000, so nobody can open your page.
 
 ---
 
 ## 6. Can I reach another machine? (`ping`)
 
-**User 2** pings the phone: its address is the **Default Gateway** from step 2. `ping` checks the **machine**: can User 2 reach it at all? Step 7 checks the **program** on it.
+**User 2 (client)** pings the phone: its address is the **Default Gateway** from step 2. `ping` checks the **machine**: can User 2 reach it at all? Step 7 checks the **program** on it.
 
 Windows:
 ```powershell
@@ -184,7 +194,7 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 
 ## 7. Does the server reply to a request? (`curl`)
 
-**User 2** asks User 1's server for its file, the way a browser does. `ping` can work while this fails: the machine is reachable, but its server is stopped.
+**User 2 (client)** asks User 1's server for its file, the way a browser does. `ping` can work while this fails: the machine is reachable, but its server is stopped.
 
 Windows:
 ```powershell
@@ -203,12 +213,12 @@ Hello from Your Name, 21XXX0000
 
 Break it, three ways. Each failure looks different and points to a different cause:
 - **No such file:** ask for `/nofile.txt`. The reply contains `Error code: 404`. The server answered, but the file is not there.
-- **Server stopped:** User 1 presses Ctrl + C. User 2 runs curl again:
+- **Server stopped:** User 1 (server) presses Ctrl + C. User 2 (client) runs curl again:
   ```
   curl: (7) Failed to connect to 10.189.202.129:8000 after 2125 ms: Could not connect to server
   ```
-  The laptop is there, but nobody waits at door 8000. User 1 starts the server again.
-- **Firewall:** User 1 starts the server on a door the firewall has not allowed, `python -m http.server 8001`, and clicks **Cancel** on the pop-up. User 2 asks `:8001` and adds `-m 10` (give up after 10 seconds):
+  The laptop is there, but no server listens on port 8000. User 1 starts the server again.
+- **Firewall:** User 1 (server) starts the server on a port the firewall has not allowed, `python -m http.server 8001`, and clicks **Cancel** on the pop-up. User 2 asks `:8001` and adds `-m 10` (give up after 10 seconds):
   ```
   curl.exe -m 10 http://<User 1's IP address>:8001/hello.txt
   curl: (28) Connection timed out after 10006 milliseconds
@@ -218,6 +228,8 @@ Break it, three ways. Each failure looks different and points to a different cau
 ---
 
 ## 8. Does the name resolve to an IP address? (`nslookup`)
+
+Now the page is a real website, google.com. Two more causes: the name (step 8) and the route (step 9).
 
 Windows and Mac:
 ```
