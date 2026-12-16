@@ -122,7 +122,7 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ---
 
-## 5. Is my server running? (`netstat`)
+## 5. Is my server listening on its port? (`netstat`)
 
 Two of you on **one** hotspot: **User 1** runs the server from step 1, **User 2** tries to open it. User 2 says "I can't open your page". Steps 5 to 9 find out why. **User 1** runs step 5; **User 2** runs steps 6 and 7.
 
@@ -149,9 +149,9 @@ Python  14411  ajay ...  TCP *:8000
 
 ---
 
-## 6. Is the network up? (`ping`)
+## 6. Can I reach the other machine? (`ping`)
 
-**User 2** pings the phone: its address is the **Default Gateway** from step 2. Is User 2 on the network at all?
+**User 2** pings the phone: its address is the **Default Gateway** from step 2. `ping` checks the **machine**: can User 2 reach it at all? Step 7 checks the **program** on it.
 
 Windows:
 ```powershell
@@ -175,9 +175,9 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 
 ---
 
-## 7. Does the server answer? (`curl`)
+## 7. Does the server reply to a request? (`curl`)
 
-**User 2** asks User 1's server for its file, the way a browser does.
+**User 2** asks User 1's server for its file, the way a browser does. `ping` can work while this fails: the machine is reachable, but its server is stopped.
 
 Windows:
 ```powershell
@@ -210,7 +210,7 @@ Break it, three ways. Each failure looks different and points to a different cau
 
 ---
 
-## 8. Does the name work? (`nslookup`)
+## 8. Does the name resolve to an IP address? (`nslookup`)
 
 Windows and Mac:
 ```
@@ -229,7 +229,7 @@ Address:  142.251.223.238          ← the number behind the name
 
 ---
 
-## 9. Which way does my request travel? (`tracert`)
+## 9. Which route does my request take? (`tracert`)
 
 Your request to google.com does not jump there in one go. It passes from router to router, like a parcel from post office to post office. `tracert` (*trace route*) lists every stop on the way **from your laptop to google.com**.
 
