@@ -1,4 +1,4 @@
-# Basic networking for DevOps, MLOps and Cloud
+# Basic Networking for MLOps, CloudOps and DevOps
 
 Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a page does not open, with the five network commands engineers use most.
 
@@ -124,7 +124,7 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ## 5. Is my server running? (`netstat`)
 
-Your friend says "I can't open your page". Steps 5 to 9 find out why, from your laptop outwards. Keep your server from step 1 running.
+Two of you on **one** hotspot: **User 1** runs the server from step 1, **User 2** tries to open it. User 2 says "I can't open your page". Steps 5 to 9 find out why. **User 1** runs step 5; **User 2** runs steps 6 and 7.
 
 Windows:
 ```powershell
@@ -151,7 +151,7 @@ Python  14411  ajay ...  TCP *:8000
 
 ## 6. Is the network up? (`ping`)
 
-Ping your phone: its address is the **Default Gateway** from step 2.
+**User 2** pings the phone: its address is the **Default Gateway** from step 2. Is User 2 on the network at all?
 
 Windows:
 ```powershell
@@ -177,23 +177,36 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 
 ## 7. Does the server answer? (`curl`)
 
-Ask your own server for its file, the way your friend's browser does.
+**User 2** asks User 1's server for its file, the way a browser does.
 
 Windows:
 ```powershell
-curl.exe http://<your IPv4 address>:8000/hello.txt
+curl.exe http://<User 1's IP address>:8000/hello.txt
 ```
 Mac:
 ```bash
-curl http://<your IPv4 address>:8000/hello.txt
+curl http://<User 1's IP address>:8000/hello.txt
 ```
 You see:
 ```
-Hello from Ajay, 55328
+Hello from Your Name, 21XXX0000
 ```
 - `curl` = *see URL*: it asks a web address and prints the reply. A browser does the same, then draws the page.
 - With `-O`, curl saves the reply as a file. That is how you downloaded `chat.py` in step 4.
-- Break it: ask for `/nofile.txt`. The reply contains `Error code: 404`: the server answered, but no such file exists.
+
+Break it, three ways. Each failure looks different and points to a different cause:
+- **No such file:** ask for `/nofile.txt`. The reply contains `Error code: 404`. The server answered, but the file is not there.
+- **Server stopped:** User 1 presses Ctrl + C. User 2 runs curl again:
+  ```
+  curl: (7) Failed to connect to 10.189.202.129:8000 after 2125 ms: Could not connect to server
+  ```
+  The laptop is there, but nobody waits at door 8000. User 1 starts the server again.
+- **Firewall:** User 1 starts the server on a door the firewall has not allowed, `python -m http.server 8001`, and clicks **Cancel** on the pop-up. User 2 asks `:8001` and adds `-m 10` (give up after 10 seconds):
+  ```
+  curl.exe -m 10 http://<User 1's IP address>:8001/hello.txt
+  curl: (28) Failed to connect to 10.189.202.129 port 8001 after 10002 ms: Timeout was reached
+  ```
+  No answer at all: the firewall drops the request silently. Compare: "Could not connect" (server stopped) comes back at once; a firewall makes you wait.
 
 ---
 
@@ -218,6 +231,8 @@ Address:  142.251.223.238          ← the number behind the name
 
 ## 9. Which way does my request travel? (`tracert`)
 
+Your request to google.com does not jump there in one go. It passes from router to router, like a parcel from post office to post office. `tracert` (*trace route*) lists every stop on the way **from your laptop to google.com**.
+
 Windows:
 ```powershell
 tracert google.com
@@ -228,15 +243,15 @@ traceroute google.com
 ```
 You see:
 ```
- 1    3 ms   10.189.202.110        ← your phone (the gateway)
- 2   20 ms   192.168.124.131       ← your mobile company's routers
- 3    * * *                        ← a router that does not answer (normal)
- 4   14 ms   203.132.138.29
+ 1    3 ms   10.189.202.110        ← stop 1: your phone (the gateway)
+ 2   20 ms   192.168.124.131       ← stop 2: your mobile company's router
+ 3    * * *                        ← a router that did not say its name (normal)
+ 4   14 ms   203.132.138.29        ← more routers on the way
  5   15 ms   116.119.161.147
  6   19 ms   142.251.222.206       ← google.com: arrived
 ```
-- `tracert` = *trace route*: like tracking a parcel, one stop per line.
-- Each line is one router your request passes. The time grows as the request goes farther.
-- Break it: turn off the phone's mobile data and run it again. It stops after line 1: the problem is after your phone, not on your laptop.
+- Each line is one stop. The IP address is that router's address.
+- The milliseconds are how long that stop took to answer your laptop. Farther stops usually take longer.
+- Break it: turn off the phone's mobile data and run it again. It stops after line 1: your laptop reaches the phone, but the phone cannot reach the internet.
 
 Windows: type `curl.exe`, not `curl`; in PowerShell, `curl` is a different command.
