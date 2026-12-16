@@ -130,21 +130,22 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ## Why does the webpage not open?
 
-**The problem:** User 2 (client) types User 1's address, but the webpage does not open. Why? Each of the next steps checks one possible cause.
+You both join **one** hotspot. User 1 (server) starts the server from step 1. User 2 (client) opens `http://<User 1's IP address>:8000` and sees `hello.txt`.
 
-**Set up:** you both join **one** hotspot. User 1 (server) starts the server from step 1.
-- User 1 (server): its laptop listens on port 8000 for requests.
-- User 2 (client): its laptop sends a request for the webpage.
-
-**Who runs what:**
-- Step 5, User 1 (server): is my server listening on port 8000?
-- Step 6, User 2 (client): can I reach the network at all?
-- Step 7, User 2 (client): does User 1's server reply?
-- Steps 8 and 9, either user: does a name resolve to an IP address, and which route does a request take?
+Now the webpage breaks, five times, for five different causes. Each time:
+1. One of you breaks one thing. Do not tell the other user what you did.
+2. The other user says what they see.
+3. You run one command, read its output, find the cause and fix it.
 
 ---
 
 ## 5. Is my server listening on its port? (`netstat`)
+
+**Break it:** User 1 (server) presses Ctrl + C in the server window.
+
+**User 2 (client) says:** "Your webpage does not open. My browser says *This site can't be reached*."
+
+**Run:** User 1 (server), on its own computer.
 
 Windows:
 ```powershell
@@ -154,107 +155,140 @@ Mac:
 ```bash
 lsof -i :8000
 ```
-You see (Windows):
+
+**Output:** nothing prints.
+
+**Cause:** no server listens on port 8000.
+
+**Fix:** User 1 (server) starts the server again (step 1) and runs the command again:
 ```
 TCP    0.0.0.0:8000     0.0.0.0:0     LISTENING
+TCP    [::]:8000        [::]:0        LISTENING
 ```
-You see (Mac):
-```
-Python  14411  ajay ...  TCP *:8000
-```
-- User 1 (server) runs this on its own laptop. It shows only that laptop's ports.
-- `netstat` = *network status*: which ports on your laptop are open.
-- `0.0.0.0:8000 ... LISTENING`: a program listens on port 8000, on every address of this laptop. On a Mac, the line names the program: Python.
-- Lines with `TIME_WAIT` are finished visits. Ignore them.
-- Break it: stop the server (Ctrl + C) and run the command again. Nothing prints: no server listens on port 8000, so nobody can open your webpage.
+- `0.0.0.0:8000 ... LISTENING`: a program listens on port 8000, on every IPv4 address of this computer.
+- `[::]:8000`: the same server, on IPv6 addresses. One program, two lines.
+
+User 2 (client) reloads: the webpage opens.
 
 ---
 
-## 6. Can I reach another machine? (`ping`)
+## 6. Can I reach the network? (`ping`)
 
-**User 2 (client)** pings the phone: its address is the **Default Gateway** from step 2. `ping` checks the **machine**: can User 2 reach it at all? Step 7 checks the **program** on it.
+**Break it:** User 2 (client) turns off Wi-Fi, or joins a different Wi-Fi network.
+
+**User 2 (client) says:** "Your webpage does not open, and no other website opens."
+
+**Run:** User 2 (client) pings the phone. Its address is the **Default Gateway** from step 2.
 
 Windows:
 ```powershell
-ping 10.189.202.110
+ping <gateway>
 ```
 Mac:
 ```bash
-ping -c 4 10.189.202.110
+ping -c 4 <gateway>
 ```
-You see:
+
+**Output:**
+```
+Request timed out.
+Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+```
+
+**Cause:** User 2 (client) is not on the hotspot, so it cannot reach anything on it.
+
+**Fix:** User 2 (client) joins the hotspot again and pings again:
 ```
 Reply from 10.189.202.110: bytes=32 time=3ms TTL=64
-Reply from 10.189.202.110: bytes=32 time=2ms TTL=64
-...
-Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 ```
 - `ping` works like a sonar: it sends a small beep and waits for the echo.
-- `Reply from ...`: the phone heard you. `time=3ms`: the echo came back in 3 thousandths of a second.
-- `Lost = 0`: every beep came back, so the network is fine.
-- Break it: turn off the hotspot and ping again. You see `Request timed out`: no network, so no webpage.
+- Why ping the phone and not User 1's computer? Windows blocks ping by default, so User 1's computer does not reply even when it works.
 
 ---
 
-## 7. Does the server reply to a request? (`curl`)
+## 7. Does the server reply? (`curl`)
 
-**User 2 (client)** asks User 1's server for its file, the way a browser does. `ping` can work while this fails: the machine is reachable, but its server is stopped.
+Two breaks, two different symptoms.
+
+**Break A:** User 2 (client) asks for a file that is not there.
+
+**User 2 (client) says:** "The webpage opens, but it says *404 File not found*."
+
+**Run:** User 2 (client).
 
 Windows:
 ```powershell
-curl.exe http://<User 1's IP address>:8000/hello.txt
+curl.exe http://<User 1's IP address>:8000/nofile.txt
 ```
 Mac:
 ```bash
-curl http://<User 1's IP address>:8000/hello.txt
+curl http://<User 1's IP address>:8000/nofile.txt
 ```
-You see:
-```
-Hello from Your Name, 21XXX0000
-```
-- `curl` = *see URL*: it asks a web address and prints the reply. A browser does the same, then draws the webpage.
-- With `-O`, curl saves the reply as a file. That is how you downloaded `chat.py` in step 4.
 
-Break it, three ways. Each failure looks different and points to a different cause:
-- **No such file:** ask for `/nofile.txt`. The reply contains `Error code: 404`. The server answered, but the file is not there.
-- **Server stopped:** User 1 (server) presses Ctrl + C. User 2 (client) runs curl again:
-  ```
-  curl: (7) Failed to connect to 10.189.202.129:8000 after 2125 ms: Could not connect to server
-  ```
-  The laptop is there, but no server listens on port 8000. User 1 starts the server again.
-- **Firewall:** User 1 (server) starts the server on a port the firewall has not allowed, `python -m http.server 8001`, and clicks **Cancel** on the pop-up. User 2 asks `:8001` and adds `-m 10` (give up after 10 seconds):
-  ```
-  curl.exe -m 10 http://<User 1's IP address>:8001/hello.txt
-  curl: (28) Connection timed out after 10006 milliseconds
-  ```
-  No answer at all: the firewall drops the request silently. Compare: "Could not connect" (server stopped) comes back at once; a firewall makes you wait.
+**Output:** `Error code: 404`.
+
+**Cause:** the server replies, but the file is not there.
+
+**Fix:** ask for `hello.txt`.
+
+**Break B:** User 1 (server) stops the server, starts it on port 8001 with `python -m http.server 8001`, and clicks **Cancel** on the firewall pop-up.
+
+**User 2 (client) says:** "Your webpage on port 8001 loads forever and never opens."
+
+**Run:** User 2 (client). `-m 10` makes curl stop after 10 seconds.
+
+Windows:
+```powershell
+curl.exe -m 10 http://<User 1's IP address>:8001/hello.txt
+```
+Mac:
+```bash
+curl -m 10 http://<User 1's IP address>:8001/hello.txt
+```
+
+**Output:**
+```
+curl: (28) Connection timed out after 10006 milliseconds
+```
+
+**Cause:** the firewall on User 1's computer drops the request without a reply.
+
+**Fix:** User 1 (server) allows Python in the firewall, or uses port 8000 again.
+
+Compare the two failures:
+- **Server stopped (step 5):** "Could not connect" comes back at once.
+- **Firewall:** curl waits and then times out.
 
 ---
 
 ## 8. Does the name resolve to an IP address? (`nslookup`)
 
-Now the webpage is on a real website, google.com. Two more causes: the name (step 8) and the route (step 9).
+**Break it:** User 1 (server) tells User 2 to open `gogle.com`.
+
+**User 2 (client) says:** "That website does not open. My browser says *server IP address could not be found*."
+
+**Run:** User 2 (client).
 
 Windows and Mac:
 ```
-nslookup google.com
+nslookup gogle.com
 ```
-You see:
-```
-Server:   ...                      ← who answered your question (your phone or router)
-Name:     google.com
-Address:  142.251.223.238          ← the number behind the name
-```
-- `nslookup` = *name server look-up*: the internet's phone book. A name goes in, a number comes out (DNS).
-- Your browser connects to `142.251.223.238`, not to the word "google.com".
-- Lines with colons, like `2404:6800:...`, are the newer, longer kind of address (IPv6). Ignore them.
-- Break it: `nslookup no-such-site-xyz.com` gives `Non-existent domain`. When a site does not open, check the name first.
+
+**Output:** `Non-existent domain`.
+
+**Cause:** no IP address exists for that name. DNS, the internet's phone book, has no entry for it.
+
+**Fix:** `nslookup google.com` gives `Address: 142.251.223.238`. Your browser connects to that number, not to the name.
 
 ---
 
-## 9. Which route does my request take? (`tracert`)
+## 9. Where does my request stop? (`tracert`)
 
-Your request to google.com does not jump there in one go. It passes from router to router, like a parcel from post office to post office. `tracert` (*trace route*) lists every stop on the way **from your laptop to google.com**.
+**Break it:** the phone owner turns off mobile data, but keeps the hotspot on.
+
+**User 2 (client) says:** "Your webpage opens, but google.com does not."
+
+**Run:** User 2 (client).
 
 Windows:
 ```powershell
@@ -264,17 +298,17 @@ Mac:
 ```bash
 traceroute google.com
 ```
-You see:
+
+**Output:**
 ```
- 1    3 ms   10.189.202.110        ← stop 1: your phone (the gateway)
- 2   20 ms   192.168.124.131       ← stop 2: your mobile company's router
- 3    * * *                        ← a router that did not say its name (normal)
- 4   14 ms   203.132.138.29        ← more routers on the way
- 5   15 ms   116.119.161.147
- 6   19 ms   142.251.222.206       ← google.com: arrived
+ 1    3 ms   10.189.202.110      ← the phone
+ 2    *  *  *                    ← nothing after the phone
 ```
-- Each line is one stop. The IP address is that router's address.
-- The milliseconds are how long that stop took to answer your laptop. Farther stops usually take longer.
-- Break it: turn off the phone's mobile data and run it again. It stops after line 1: your laptop reaches the phone, but the phone cannot reach the internet.
+
+**Cause:** User 2's computer reaches the phone, but the phone cannot reach the internet.
+
+**Fix:** turn mobile data on. Run it again: the list goes stop by stop to google.com.
+
+---
 
 Windows: type `curl.exe`, not `curl`; in PowerShell, `curl` is a different command.
