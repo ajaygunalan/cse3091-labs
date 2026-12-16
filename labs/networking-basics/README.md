@@ -1,6 +1,6 @@
 # Basic Networking for MLOps, CloudOps and DevOps
 
-Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a page does not open, with the five network commands engineers use most.
+Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a webpage does not open, with the five network commands engineers use most.
 
 Windows: use **PowerShell**. Mac: use **Terminal**.
 
@@ -26,14 +26,14 @@ Make a folder with one small file in it:
 
 Windows:
 ```powershell
-mkdir mypage
-cd mypage
+mkdir mywebpage
+cd mywebpage
 Set-Content hello.txt "Hello from Your Name, 21XXX0000"
 ```
 Mac:
 ```bash
-mkdir mypage
-cd mypage
+mkdir mywebpage
+cd mywebpage
 echo "Hello from Your Name, 21XXX0000" > hello.txt
 ```
 
@@ -128,13 +128,13 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ---
 
-## Why does the page not open?
+## Why does the webpage not open?
 
-**The problem:** User 2 (client) types User 1's address, but the page does not open. Why? Each of the next steps checks one possible cause.
+**The problem:** User 2 (client) types User 1's address, but the webpage does not open. Why? Each of the next steps checks one possible cause.
 
 **Set up:** you both join **one** hotspot. User 1 (server) starts the server from step 1.
 - User 1 (server): its laptop listens on port 8000 for requests.
-- User 2 (client): its laptop sends a request for the page.
+- User 2 (client): its laptop sends a request for the webpage.
 
 **Who runs what:**
 - Step 5, User 1 (server): is my server listening on port 8000?
@@ -166,7 +166,7 @@ Python  14411  ajay ...  TCP *:8000
 - `netstat` = *network status*: which ports on your laptop are open.
 - `0.0.0.0:8000 ... LISTENING`: a program listens on port 8000, on every address of this laptop. On a Mac, the line names the program: Python.
 - Lines with `TIME_WAIT` are finished visits. Ignore them.
-- Break it: stop the server (Ctrl + C) and run the command again. Nothing prints: no server listens on port 8000, so nobody can open your page.
+- Break it: stop the server (Ctrl + C) and run the command again. Nothing prints: no server listens on port 8000, so nobody can open your webpage.
 
 ---
 
@@ -192,7 +192,7 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 - `ping` works like a sonar: it sends a small beep and waits for the echo.
 - `Reply from ...`: the phone heard you. `time=3ms`: the echo came back in 3 thousandths of a second.
 - `Lost = 0`: every beep came back, so the network is fine.
-- Break it: turn off the hotspot and ping again. You see `Request timed out`: no network, so no page.
+- Break it: turn off the hotspot and ping again. You see `Request timed out`: no network, so no webpage.
 
 ---
 
@@ -212,7 +212,7 @@ You see:
 ```
 Hello from Your Name, 21XXX0000
 ```
-- `curl` = *see URL*: it asks a web address and prints the reply. A browser does the same, then draws the page.
+- `curl` = *see URL*: it asks a web address and prints the reply. A browser does the same, then draws the webpage.
 - With `-O`, curl saves the reply as a file. That is how you downloaded `chat.py` in step 4.
 
 Break it, three ways. Each failure looks different and points to a different cause:
@@ -233,7 +233,7 @@ Break it, three ways. Each failure looks different and points to a different cau
 
 ## 8. Does the name resolve to an IP address? (`nslookup`)
 
-Now the page is a real website, google.com. Two more causes: the name (step 8) and the route (step 9).
+Now the webpage is on a real website, google.com. Two more causes: the name (step 8) and the route (step 9).
 
 Windows and Mac:
 ```
