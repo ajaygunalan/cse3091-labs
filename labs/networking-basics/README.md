@@ -5,17 +5,13 @@ You will see a **process**, a **port**, an **IP address**, a **firewall** and a 
 
 All commands are for **Windows PowerShell**. Mac users: see the note at the end.
 
-## Prerequisite: Python
+## Prerequisite
 
-Check whether you have it:
-```powershell
-python --version
-```
-If it prints `Python 3.x`, go to Part 1. If it says "Python was not found", install it:
+Install Python:
 ```powershell
 winget install -e --id Python.Python.3.14
 ```
-Then **close PowerShell and open a new window**, so it finds the new Python. Run `python --version` again to check.
+Then close PowerShell and open a new window.
 
 ---
 
