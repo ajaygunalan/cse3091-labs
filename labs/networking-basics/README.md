@@ -1,72 +1,64 @@
-# Basics of networking and virtualization (CSE3091)
+# Basic networking for DevOps, MLOps and Cloud
 
-Goal: start a web server on your laptop, read its file from your phone, chat with a friend, then see why a program built on one system does not run on another.
+Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and check a network with the five commands engineers use most.
 
-Windows: use **PowerShell**. Mac: use **Terminal**.
+Windows: use **PowerShell**. Mac: use **Terminal** and type `python3` wherever this page says `python`.
 
 ## Prerequisite
 
-Install Python.
-
-Windows:
+Install Python (Windows; a Mac already has it):
 ```powershell
 winget install -e --id Python.Python.3.14
 ```
 Then close PowerShell and open a new window.
 
-Mac: Python is already there. Use `python3` wherever this page says `python`.
-
 ---
 
-## Part 1. Your own laptop
+## 1. Start a web server on your laptop
 
-**1. Make a folder and go into it.**
-
-Windows and Mac:
-```
-mkdir mypage
-cd mypage
-```
-
-**2. Make a small text file with your name and register number.**
+Make a folder with one small file in it:
 
 Windows:
 ```powershell
+mkdir mypage
+cd mypage
 Set-Content hello.txt "Hello from Your Name, 21XXX0000"
 ```
 Mac:
 ```bash
+mkdir mypage
+cd mypage
 echo "Hello from Your Name, 21XXX0000" > hello.txt
 ```
 
-**3. Start a web server on port 8000.** It keeps running and waits for visitors.
-
-Windows:
-```powershell
+Start the server:
+```
 python -m http.server 8000
 ```
-Mac:
-```bash
-python3 -m http.server 8000
-```
-- `http` is a folder that comes with Python, and `server` is a file in it (`server.py`). `-m http.server` runs that file: a small web server.
+- `http` is a folder that comes with Python, and `server` is a file in it (`server.py`). Running it starts a small web server that shares this folder.
 - `8000` is the **port**: the door number where the server waits.
-- Windows asks "Allow access?": tick **both** boxes (Private and Public) and click **Allow**. This is the **firewall**.
+- Windows asks "Allow access?": tick **both** boxes and click **Allow**. That pop-up is the **firewall**.
 
-**4. Open it on the same laptop.** In the browser, go to:
-```
-http://localhost:8000
-```
-You see a list of the files in your folder: `hello.txt`. Click it to read it. `localhost` means "this same laptop".
-Look at the server window: it prints one line for every visit.
+In your browser, open `http://localhost:8000`. You see `hello.txt`; click it. `localhost` means "this same laptop".
+The server window prints one line for every visit.
 
-**5. Find your laptop's IP address.** Open a **second** window. `ipconfig` shows this laptop's network addresses.
+---
+
+## 2. Find your IP address
+
+Connect your laptop to your phone's hotspot. Open a **second** window.
 
 Windows:
 ```powershell
 ipconfig
 ```
-Find **Wireless LAN adapter Wi-Fi** and its **IPv4 Address**, for example `10.189.202.129`.
+The output lists every network adapter. Look only at **Wireless LAN adapter Wi-Fi**:
+```
+IPv4 Address. . . . . : 10.189.202.129    ← your laptop's address on this network
+Subnet Mask . . . . . : 255.255.255.0     ← devices whose address starts the same (10.189.202.x) are your neighbours
+Default Gateway . . . : 10.189.202.110    ← your phone: the way out to the internet
+```
+Ignore the rest: IPv6 lines, "Media disconnected" adapters, Bluetooth.
 
 Mac:
 ```bash
@@ -75,25 +67,21 @@ ipconfig getifaddr en0
 
 ---
 
-## Part 2. Open it from your phone
+## 3. Open it from your phone
 
-1. Turn on your phone's hotspot. Connect your laptop to it.
-2. Find your laptop's IP address again (step 5): it is a new address on the hotspot.
-3. In the phone's browser, type in the address bar:
+In the phone's browser, type in the address bar:
 ```
-http://<your laptop's IP address>:8000
+http://<your IPv4 address>:8000
 ```
-4. Tap `hello.txt` and read your message.
+Tap `hello.txt`. The server window now shows your **phone's** IP address. `200` means "here it is"; `404` means "no such file".
 
-The server window shows your phone's IP address. `200` means "here it is". `404` means "no such file".
-
-To stop the server, press **Ctrl + C** in its window. Reload the page on the phone: it no longer opens, because nobody waits at the door.
+Press **Ctrl + C** in the server window to stop it. Reload on the phone: it no longer opens, because nobody waits at the door.
 
 ---
 
-## Part 3. Chat with a friend
+## 4. Chat with a friend
 
-Both laptops join **one** hotspot. Both of you get the chat program. `curl` asks a server for a file; `-O` saves it in your folder.
+Both laptops join **one** hotspot. Both of you get the chat program (`curl` asks a server for a file; `-O` saves it):
 
 Windows:
 ```powershell
@@ -104,50 +92,50 @@ Mac:
 curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/chat.py
 ```
 
-**User 1 (server)** waits at port 9000:
+**User 1** (the server) waits at port 9000:
 ```
 python chat.py
 ```
-**User 2 (client)** connects to User 1's IP address:
+**User 2** (the client) connects to User 1's IP address:
 ```
 python chat.py <User 1's IP address>
 ```
-User 2 types first, then you take turns. Allow the firewall pop-up on User 1's laptop. To stop, press **Ctrl + C**.
-
-The server waits at a port, the client connects to an IP and a port, and then both send and receive. Open `chat.py` to read how: it is about 30 lines.
+User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ---
 
-## Part 4. Five networking commands
+## 5. Check a network: five commands
 
-The five commands DevOps and MLOps engineers use most to check a network. Keep your server from Part 1 running for command 5.
+**The scenario:** your app cannot reach a server. Check it in this order, from "is it there?" to "is it listening?". Start your server from step 1 again first.
 
-| # | Windows | Mac | What it tells you |
-|---|---|---|---|
-| 1 | `ping google.com` | `ping -c 4 google.com` | Is that machine reachable, and how many milliseconds a reply takes |
-| 2 | `nslookup google.com` | `nslookup google.com` | The IP address behind a name (DNS: the internet's phone book) |
-| 3 | `curl.exe -I https://www.google.com` | `curl -I https://www.google.com` | The server's reply header: `200 OK` means "here it is" |
-| 4 | `tracert google.com` | `traceroute google.com` | Every router a message passes on the way. The first one is your phone |
-| 5 | `netstat -an \| findstr 8000` | `netstat -an \| grep 8000` | Which port is open and waiting (`LISTENING`): your server's door |
+**1. `ping google.com`** (Mac: `ping -c 4 google.com`)
+- You give: a name or an IP address.
+- You get: `Reply from 142.251.223.238: time=4ms`.
+- Remember: *"Are you there?"*. It is like calling and hearing "yes".
+- Use it when: a server seems down. No reply means it is unreachable, or it ignores pings.
 
-On Windows, type `curl.exe`, not `curl`: in PowerShell, `curl` is a different command.
+**2. `nslookup google.com`**
+- You give: a name.
+- You get: `Addresses: 142.251.223.238`, the IP address behind the name.
+- Remember: *the internet's phone book* (DNS).
+- Use it when: a name does not open but the IP address does. Then it is a DNS problem.
 
----
+**3. `curl.exe -I https://www.google.com`** (Mac: `curl -I ...`)
+- You give: a web address.
+- You get: the reply's first line, `HTTP/1.1 200 OK`, and its headers.
+- Remember: *knock and read the answer*.
+- Use it when: you test a website or an API. `200` = OK, `404` = not found, `500` = the server failed.
 
-## Part 5. A program from another system
+**4. `tracert google.com`** (Mac: `traceroute google.com`)
+- You give: a name.
+- You get: one line per router on the way. The first is your gateway (the phone).
+- Remember: *the route a letter takes, post office by post office*.
+- Use it when: a site is slow or unreachable, to see where the path breaks.
 
-Get a small program. It was compiled on **Linux**.
+**5. `netstat -an | findstr 8000`** (Mac: `netstat -an | grep 8000`)
+- You give: a port number.
+- You get: `TCP 0.0.0.0:8000 ... LISTENING`.
+- Remember: *which doors on my laptop are open*.
+- Use it when: your own server does not answer. If the port is not `LISTENING`, the server is not running.
 
-Windows:
-```powershell
-curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/hello-linux
-.\hello-linux
-```
-Mac:
-```bash
-curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/hello-linux
-chmod +x hello-linux
-./hello-linux
-```
-It does not run. The file is fine, but it was built for Linux, and your laptop runs Windows or macOS.
-A program needs the system it was built for underneath it. Your teacher now runs it in a **virtual machine** and in a **container**.
+Windows: type `curl.exe`, not `curl`; in PowerShell, `curl` is a different command.

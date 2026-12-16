@@ -13,7 +13,17 @@ if len(sys.argv) == 1:
     door.bind(("0.0.0.0", PORT))  # 0.0.0.0 = every address this laptop has
     door.listen(1)
     print(f"User 1: waiting on port {PORT} ...")
-    line, address = door.accept()  # User 2 connected
+    door.settimeout(1)  # check every second, so Ctrl + C works while waiting
+    while True:
+        try:
+            line, address = door.accept()  # User 2 connected
+            break
+        except socket.timeout:
+            continue
+        except KeyboardInterrupt:
+            print("\nBye.")
+            sys.exit()
+    line.settimeout(None)
     print(f"User 2 connected from {address[0]}.")
     me, other, my_turn = "User 1", "User 2", False
 else:
@@ -22,19 +32,23 @@ else:
     print(f"Connected to User 1 at {sys.argv[1]}.")
     me, other, my_turn = "User 2", "User 1", True
 
-while True:
-    if my_turn:
-        try:
-            text = input(f"{me}: ")
-        except EOFError:
-            break
-        line.sendall(text.encode())  # send a message
-    else:
-        data = line.recv(1024)  # wait for a message
-        if not data:
-            print(f"{other} left.")
-            break
-        print(f"{other}: {data.decode()}")
-    my_turn = not my_turn
+try:
+    while True:
+        if my_turn:
+            try:
+                text = input(f"{me}: ")
+            except EOFError:
+                break
+            line.sendall(text.encode())  # send a message
+        else:
+            data = line.recv(1024)  # wait for a message
+            if not data:
+                print(f"{other} left.")
+                break
+            print(f"{other}: {data.decode()}")
+        my_turn = not my_turn
+
+except KeyboardInterrupt:
+    print("\nBye.")
 
 line.close()
