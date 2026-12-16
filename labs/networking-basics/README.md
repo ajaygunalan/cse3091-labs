@@ -13,7 +13,7 @@ python --version
 ```
 If it prints `Python 3.x`, go to Part 1. If it says "Python was not found", install it:
 ```powershell
-winget install -e --id Python.Python.3.15
+winget install -e --id Python.Python.3.14
 ```
 Then **close PowerShell and open a new window**, so it finds the new Python. Run `python --version` again to check.
 
