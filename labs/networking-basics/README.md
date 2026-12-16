@@ -128,7 +128,7 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ---
 
-## 5. Is my server listening on its port? (`netstat`)
+## Why does the page not open?
 
 **The problem:** User 2 (client) types User 1's address, but the page does not open. Why? Each of the next steps checks one possible cause.
 
@@ -141,6 +141,10 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 - Step 6, User 2 (client): can I reach the network at all?
 - Step 7, User 2 (client): does User 1's server reply?
 - Steps 8 and 9, either user: does a name resolve to an IP address, and which route does a request take?
+
+---
+
+## 5. Is my server listening on its port? (`netstat`)
 
 Windows:
 ```powershell
