@@ -204,7 +204,7 @@ Break it, three ways. Each failure looks different and points to a different cau
 - **Firewall:** User 1 starts the server on a door the firewall has not allowed, `python -m http.server 8001`, and clicks **Cancel** on the pop-up. User 2 asks `:8001` and adds `-m 10` (give up after 10 seconds):
   ```
   curl.exe -m 10 http://<User 1's IP address>:8001/hello.txt
-  curl: (28) Failed to connect to 10.189.202.129 port 8001 after 10002 ms: Timeout was reached
+  curl: (28) Connection timed out after 10006 milliseconds
   ```
   No answer at all: the firewall drops the request silently. Compare: "Could not connect" (server stopped) comes back at once; a firewall makes you wait.
 
