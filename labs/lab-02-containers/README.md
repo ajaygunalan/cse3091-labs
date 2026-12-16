@@ -27,6 +27,8 @@ The chain: **Dockerfile** → `docker build` → **image** → `docker run` → 
 
 You already met a container in Lab 1: Floci ran your rented machine as one. Today you build your own.
 
+**Want to see each idea for yourself?** [Basics you can see](basics.md): seven short exercises on namespaces, cgroups, VM against container, ports, names and the `localhost` trap, on this same site.
+
 ---
 
 **You need:** the lab PC with Lab 1's *Before you start* done (the repo in `~/cse3091-labs`, Docker working). Copy every command exactly. Every step ends with a ✅ check.
