@@ -1,6 +1,6 @@
 # Basic networking for DevOps, MLOps and Cloud
 
-Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and check a network with the five commands engineers use most.
+Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a page does not open, with the five network commands engineers use most.
 
 Windows: use **PowerShell**. Mac: use **Terminal** and type `python3` wherever this page says `python`.
 
@@ -104,38 +104,45 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ---
 
-## 5. Check a network: five commands
+## 5. "I can't open your page": find out why
 
-**The scenario:** your app cannot reach a server. Check it in this order, from "is it there?" to "is it listening?". Start your server from step 1 again first.
+Your friend cannot open your page. Five commands find the problem, from your laptop outwards.
+For each one, first see it work, then break it on purpose and see what "broken" looks like.
 
-**1. `ping google.com`** (Mac: `ping -c 4 google.com`)
-- You give: a name or an IP address.
-- You get: `Reply from 142.251.223.238: time=4ms`.
-- Remember: *"Are you there?"*. It is like calling and hearing "yes".
-- Use it when: a server seems down. No reply means it is unreachable, or it ignores pings.
+**1. Is my server running? → `netstat`** (*net status*: which doors on my laptop are open)
+```powershell
+netstat -an | findstr 8000        # Mac: netstat -an | grep 8000
+```
+- Works: `TCP 0.0.0.0:8000 ... LISTENING`, a program waits at door 8000.
+- Break it: stop the server (Ctrl + C) and run it again. Nothing prints: nobody waits at the door, so nobody can open your page.
 
-**2. `nslookup google.com`**
-- You give: a name.
-- You get: `Addresses: 142.251.223.238`, the IP address behind the name.
-- Remember: *the internet's phone book* (DNS).
-- Use it when: a name does not open but the IP address does. Then it is a DNS problem.
+**2. Is the network up? → `ping`** (like a sonar: send a beep, wait for the echo)
+```powershell
+ping 10.189.202.110               # your Default Gateway (the phone), from step 2. Mac: ping -c 4 ...
+```
+- Works: `Reply from 10.189.202.110: time=5ms`, the phone heard you and answered in 5 milliseconds.
+- Break it: turn off the hotspot and ping again: `Request timed out`. No network, no page.
 
-**3. `curl.exe -I https://www.google.com`** (Mac: `curl -I ...`)
-- You give: a web address.
-- You get: the reply's first line, `HTTP/1.1 200 OK`, and its headers.
-- Remember: *knock and read the answer*.
-- Use it when: you test a website or an API. `200` = OK, `404` = not found, `500` = the server failed.
+**3. Does the server answer? → `curl`** (*see URL*: ask a web address and print the reply)
+```powershell
+curl.exe http://<friend's IP>:8000/hello.txt
+```
+- Works: it prints your friend's message. A browser does the same, then draws the page.
+- Break it: ask for a file that is not there, `/nofile.txt`: the reply says `404 File not found`.
+- With `-O`, curl saves the reply as a file: that is how you downloaded `chat.py`.
 
-**4. `tracert google.com`** (Mac: `traceroute google.com`)
-- You give: a name.
-- You get: one line per router on the way. The first is your gateway (the phone).
-- Remember: *the route a letter takes, post office by post office*.
-- Use it when: a site is slow or unreachable, to see where the path breaks.
+**4. Does the name work? → `nslookup`** (the internet's phone book: a name in, a number out)
+```powershell
+nslookup google.com
+```
+- Works: `Address: 142.251.223.238`. Your browser uses this number, not the name.
+- Break it: `nslookup no-such-site-xyz.com` gives `Non-existent domain`. When a site will not open, check the name first.
 
-**5. `netstat -an | findstr 8000`** (Mac: `netstat -an | grep 8000`)
-- You give: a port number.
-- You get: `TCP 0.0.0.0:8000 ... LISTENING`.
-- Remember: *which doors on my laptop are open*.
-- Use it when: your own server does not answer. If the port is not `LISTENING`, the server is not running.
+**5. Which way does my request travel? → `tracert`** (*trace route*: like tracking a parcel, stop by stop)
+```powershell
+tracert google.com                # Mac: traceroute google.com
+```
+- Works: line 1 is your phone, the next lines are your mobile company's routers, and the last line is Google.
+- Break it: turn off the phone's mobile data and run it again. It stops after line 1: the problem is after your phone, not on your laptop.
 
 Windows: type `curl.exe`, not `curl`; in PowerShell, `curl` is a different command.
