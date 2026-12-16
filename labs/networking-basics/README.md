@@ -1,6 +1,6 @@
 # Networking basics (CSE3091)
 
-Goal: start a web server on your laptop and open it from your phone and from a friend's laptop.
+Goal: start a web server on your laptop and read its file from your phone and from a friend's laptop.
 You will see a **process**, a **port**, an **IP address**, a **firewall** and a **request and reply**.
 
 All commands are for **Windows PowerShell**. Mac users: see the note at the end.
@@ -17,9 +17,9 @@ mkdir mypage
 cd mypage
 ```
 
-**2. Make a web page with your name and register number.**
+**2. Make a small text file with your name and register number.**
 ```powershell
-Set-Content index.html "<h1>Hello from Your Name, 21XXX0000</h1>"
+Set-Content hello.txt "Hello from Your Name, 21XXX0000"
 ```
 
 **3. Start a web server on port 8000.** It keeps running and waits for visitors.
@@ -34,7 +34,7 @@ python -m http.server 8000
 ```
 http://localhost:8000
 ```
-You see your page. `localhost` means "this same laptop".
+You see a list of the files in your folder: `hello.txt`. Click it to read it. `localhost` means "this same laptop".
 Look at the server window: it prints one line for every visit.
 
 **5. Find your laptop's IP address.** Open a **second** PowerShell window and run:
@@ -51,6 +51,8 @@ Find **Wireless LAN adapter Wi-Fi** and its **IPv4 Address**, for example `10.18
 ```
 http://<your IPv4 address>:8000
 ```
+Click `hello.txt`. Or open `http://<your IPv4 address>:8000/hello.txt` directly.
+
 **From a friend:** all laptops in the group join **one** hotspot. Open your friend's address the same way.
 
 In the server window you see the visitor's IP address. `200` means "here it is". `404` means "no such file".
@@ -82,4 +84,4 @@ Type `curl.exe`, not `curl`: in PowerShell, `curl` is a different command.
 | `Address already in use` | Another server holds port 8000. Close it, or use 8001 |
 | You used `localhost` on the phone | `localhost` means the phone itself. Use the laptop's IPv4 address |
 
-**Mac:** use `python3` instead of `python`, `echo "<h1>...</h1>" > index.html` instead of `Set-Content`, and `ipconfig getifaddr en0` instead of `ipconfig`.
+**Mac:** use `python3` instead of `python`, `echo "Hello from ..." > hello.txt` instead of `Set-Content`, and `ipconfig getifaddr en0` instead of `ipconfig`.
