@@ -5,7 +5,17 @@ You will see a **process**, a **port**, an **IP address**, a **firewall** and a 
 
 All commands are for **Windows PowerShell**. Mac users: see the note at the end.
 
-You need Python. Check with `python --version`. If the Microsoft Store opens instead, install Python from python.org and tick **Add python.exe to PATH**.
+## Prerequisite: Python
+
+Check whether you have it:
+```powershell
+python --version
+```
+If it prints `Python 3.x`, go to Part 1. If it says "Python was not found", install it:
+```powershell
+winget install -e --id Python.Python.3.15
+```
+Then **close PowerShell and open a new window**, so it finds the new Python. Run `python --version` again to check.
 
 ---
 
@@ -79,7 +89,7 @@ Type `curl.exe`, not `curl`: in PowerShell, `curl` is a different command.
 
 | Problem | Fix |
 |---|---|
-| `python` opens the Microsoft Store | Install Python from python.org, tick **Add python.exe to PATH**, open a new window |
+| "Python was not found" or the Microsoft Store opens | Do the Prerequisite above, then open a new PowerShell window |
 | The phone or friend cannot open the page | Windows marks a new hotspot as a **Public** network. Allow Python on Public networks, or set the hotspot to Private: Settings → Network & internet → Wi-Fi → (hotspot) → **Private network** |
 | `Address already in use` | Another server holds port 8000. Close it, or use 8001 |
 | You used `localhost` on the phone | `localhost` means the phone itself. Use the laptop's IPv4 address |
