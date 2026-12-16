@@ -149,7 +149,7 @@ Python  14411  ajay ...  TCP *:8000
 
 ---
 
-## 6. Can I reach the other machine? (`ping`)
+## 6. Can I reach another machine? (`ping`)
 
 **User 2** pings the phone: its address is the **Default Gateway** from step 2. `ping` checks the **machine**: can User 2 reach it at all? Step 7 checks the **program** on it.
 
