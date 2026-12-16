@@ -67,6 +67,26 @@ To stop the server, press **Ctrl + C** in its window. Reload the page: it no lon
 
 ---
 
+## Part 3. Chat with a friend
+
+Two laptops on **one** hotspot. Get the chat program (both of you):
+```powershell
+curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/chat.py
+```
+**Friend A (server)** waits for a friend at port 9000:
+```powershell
+python chat.py
+```
+**Friend B (client)** connects to A's IP address:
+```powershell
+python chat.py <A's IPv4 address>
+```
+B types first, then you take turns. Allow the firewall pop-up on A's laptop. To stop, press **Ctrl + C**.
+
+The server waits at a port, the client connects to an IP and a port, and then both send and receive. Open `chat.py` to read how: it is about 30 lines.
+
+---
+
 ## Extra (if there is time)
 
 | # | Command | What it shows |
