@@ -37,3 +37,10 @@ bash ~/cse3091-labs/bin/lab-pull &
 ### 4 · Secure and recover
 9. Security: HTTPS, web application firewall, bot defence and secrets
 10. Disaster recovery: Infrastructure as Code with Terraform and a region failover drill
+
+### Go further: top university cloud courses
+Free course pages to learn beyond this course:
+- [IISc DS 252: Introduction to Cloud Computing](https://cds.iisc.ac.in/ds252/): containers, Kubernetes, CI/CD, Terraform, MLOps and LLMOps
+- [CMU 15-319/619: Cloud Computing](https://www.cs.cmu.edu/~msakr/15619-s25/): large projects on real clouds, Spark and Kafka
+- [MIT 6.5840: Distributed Systems](https://pdos.csail.mit.edu/6.824/): the theory under the cloud, with labs in Go
+- [Stanford CS 40: Cloud Infrastructure](https://infracourse-web.pages.dev/info): deploying a full app on AWS step by step
