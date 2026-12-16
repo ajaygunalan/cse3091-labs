@@ -6,11 +6,17 @@ Windows: use **PowerShell**. Mac: use **Terminal**.
 
 ## Prerequisite
 
-Install Python (Windows; a Mac already has it):
+Install Python. Then close the window and open a new one.
+
+Windows:
 ```powershell
 winget install -e --id Python.Python.3.14
 ```
-Then close PowerShell and open a new window.
+Mac:
+```bash
+xcode-select --install
+```
+Check it. Windows: `python --version`. Mac: `python3 --version`. You see `Python 3.x.x`.
 
 ---
 
@@ -124,7 +130,7 @@ User 2 types first; then take turns. Ctrl + C ends the chat.
 
 ## 5. Is my server listening on its port? (`netstat`)
 
-Two of you on **one** hotspot: **User 1** runs the server from step 1, **User 2** tries to open it. User 2 says "I can't open your page". Steps 5 to 9 find out why. **User 1** runs step 5; **User 2** runs steps 6 and 7.
+Two of you on **one** hotspot: **User 1** runs the server from step 1, **User 2** tries to open it. So User 1's laptop is the **server** and User 2's laptop is the **client**. User 2 says "I can't open your page". Steps 5 to 9 find out why. **User 1** runs step 5; **User 2** runs steps 6 and 7.
 
 Windows:
 ```powershell
@@ -142,6 +148,7 @@ You see (Mac):
 ```
 Python  14411  ajay ...  TCP *:8000
 ```
+- User 1 runs this on their own laptop, the server. It checks that laptop's own doors, not User 2's.
 - `netstat` = *network status*: which doors on your laptop are open.
 - `0.0.0.0:8000 ... LISTENING`: a program waits at door 8000, on every address of this laptop. On a Mac, the line names the program: Python.
 - Lines with `TIME_WAIT` are finished visits. Ignore them.
