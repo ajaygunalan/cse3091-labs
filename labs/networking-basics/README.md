@@ -136,6 +136,7 @@ Now the webpage breaks, five times, for five different causes. Each time:
 1. One of you breaks one thing. Do not tell the other user what you did.
 2. The other user says what they see.
 3. You run one command, read its output, find the cause and fix it.
+4. **Before the next break, check that User 2 (client) can open the webpage again.**
 
 ---
 
@@ -253,7 +254,7 @@ curl: (28) Connection timed out after 10006 milliseconds
 
 **Cause:** the firewall on User 1's computer drops the request without a reply.
 
-**Fix:** User 1 (server) allows Python in the firewall, or uses port 8000 again.
+**Fix:** User 1 (server) presses Ctrl + C and starts the server on port 8000 again (step 1). User 2 (client) opens the webpage on port 8000: it opens.
 
 Compare the two failures:
 - **Server stopped (step 5):** "Could not connect" comes back at once.
