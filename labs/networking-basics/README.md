@@ -1,4 +1,6 @@
-# Basic Networking for MLOps, CloudOps and DevOps
+# Basic Networking for MLOps, CloudOps and DevOps · Part 1
+
+[All labs](../../README.md) · [Part 2 →](part-2.md)
 
 Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a webpage does not open, with the five network commands engineers use most.
 

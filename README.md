@@ -38,6 +38,15 @@ bash ~/cse3091-labs/bin/lab-pull &
 9. Security: HTTPS, web application firewall, bot defence and secrets
 10. Disaster recovery: Infrastructure as Code with Terraform and a region failover drill
 
+### Additional lab exercises for MLOps, CloudOps and DevOps
+Very basic, step by step, on your own Windows or Mac laptop. Do them in this order.
+
+| | Exercise | What you do | Where |
+|---|---|---|---|
+| 1 | [**Basic Networking, Part 1**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat with a friend, find out why a webpage does not open | With a friend |
+| 2 | [**Basic Networking, Part 2**](labs/networking-basics/part-2.md) | IP addresses, ports and performance: why a website becomes slow | Alone, at home |
+| 3 | [**Basic Docker**](labs/docker-basics/README.md) | Run a container, break it, fix it, pack your own webpage into an image | Alone, at home |
+
 ### Other universities' cloud courses
 - [IISc DS 252: Introduction to Cloud Computing](https://cds.iisc.ac.in/ds252/): containers, Kubernetes, CI/CD, Terraform, MLOps and LLMOps
 - [CMU 15-319/619: Cloud Computing](https://www.cs.cmu.edu/~msakr/15619-s25/): large projects on real clouds, Spark and Kafka
