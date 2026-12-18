@@ -2,6 +2,8 @@
 
 [← Networking Part 2](../networking-basics/part-2.md) · [All labs](../../README.md)
 
+**The story so far:** the ticket website was slow, and more workers made it fast. For a very big crowd, one computer is not enough, so you must run the same server on many computers. Docker packs the server with everything it needs, so it starts the same way on each one. You first practise with a ready-made web server. In exercise 8, you pack your own ticket server.
+
 Goal: run a web server in a container, break it, fix it, and pack your own webpage into an image. Eight short exercises.
 
 **You need:** your laptop. Do [Basic Networking, Part 2](../networking-basics/part-2.md) first: you will use ports again.

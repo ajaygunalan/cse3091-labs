@@ -305,4 +305,14 @@ Press **Ctrl + C** in window 1.
 | Bandwidth | How much data arrives each second |
 | Load | How many users ask at the same time |
 
-**Next:** [Docker basics](../docker-basics/README.md)
+## Next: why Docker?
+
+Ten workers made the ticket website fast. But what if 10,000 users come?
+
+1. One laptop is not enough. You need **more computers**.
+2. So you copy `server.py` to a second computer. It does not run: Python is missing, or it is a different version.
+3. You fix that computer by hand. Now do the same for 50 computers.
+
+**Docker** solves this. It packs `server.py` **together with** Python and the files it needs, into one box. Any computer with Docker can run the box with one command.
+
+**Start:** [Docker basics](../docker-basics/README.md)
