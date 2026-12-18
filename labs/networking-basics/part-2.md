@@ -206,9 +206,18 @@ curl -s -o /dev/null -w "%{speed_download} bytes per second, %{time_total} secon
 
 ## 6. Load: why does a website become slow?
 
-`server.py` needs 0.2 seconds of work for each user. `crowd.py` sends many users at the same moment.
+You measured the network, and it is fast. But on the day the concert tickets go on sale, the ticket website is very slow. Why?
 
-**Run:** in window 1, stop any old server with Ctrl + C. Then start the server with **one worker**.
+**Load** is how many users ask at the same time. Today you are the ticket website, and a small program plays the users.
+
+| Window | Program | What it does |
+|---|---|---|
+| 1 | `server.py` | the ticket website; each ticket needs 0.2 seconds of work |
+| 2 | `crowd.py` | the users; all of them come at the same moment |
+
+Open two windows. In each one, type `cd nethome` first.
+
+**Step 1: open the website with one worker.** In **window 1**:
 
 Windows:
 ```powershell
@@ -218,40 +227,66 @@ Mac:
 ```bash
 python3 server.py 1
 ```
+You see `Listening on port 8000 with 1 worker(s)`. Leave this window open. If you see `Cannot use port 8000`, an old server still runs: press Ctrl + C in its window.
 
-**Run:** in window 2, send 1 user, then 20 users.
+**Step 2: send one user.** In **window 2**:
 
 Windows:
 ```powershell
 python crowd.py 1
-python crowd.py 20
 ```
 Mac:
 ```bash
 python3 crowd.py 1
+```
+`Slowest user waited: 0.2 s`. The website is fast.
+
+**Step 3: send 20 users.** Stay in **window 2**:
+
+Windows:
+```powershell
+python crowd.py 20
+```
+Mac:
+```bash
 python3 crowd.py 20
 ```
+`Slowest user waited: 4.1 s`. The same website is now slow.
 
-**Output** for 20 users:
-```
-Users served:         20 of 20
-Fastest user waited:  0.2 s
-Slowest user waited:  4.1 s
-Requests per second:  5
-```
+**Why?** One worker serves one user at a time. The others wait in a queue, like 20 people at one ticket counter: 20 × 0.2 s = 4 s.
 
-**Cause:** one worker serves one user at a time. The other users wait in a queue: 20 × 0.2 s = 4 s.
+**Step 4: open ten counters.** In **window 1**, press **Ctrl + C**. Then start ten workers:
 
-**Fix:** in window 1, press Ctrl + C. Start it with **ten workers**: `python server.py 10` (Mac: `python3 server.py 10`). Send 20 users again.
+Windows:
+```powershell
+python server.py 10
 ```
-Slowest user waited:  0.4 s
-Requests per second:  46
+Mac:
+```bash
+python3 server.py 10
 ```
 
-- The network did not change. The server got more workers, so the queue became short.
-- This is **scaling**. Cloud companies do the same with more servers.
+**Step 5: send the same 20 users.** In **window 2**:
 
-**Try:** first guess the slowest wait for 50 users and ten workers. Then run it. (Ten at a time: 50 ÷ 10 × 0.2 s = about 1 s.)
+Windows:
+```powershell
+python crowd.py 20
+```
+Mac:
+```bash
+python3 crowd.py 20
+```
+`Slowest user waited: 0.4 s`. The website is fast again.
+
+| Workers | Users | Slowest user waited |
+|---|---|---|
+| 1 | 1 | 0.2 s |
+| 1 | 20 | 4.1 s |
+| 10 | 20 | 0.4 s |
+
+**What you learned:** the network did not change. The website was slow because of the queue, and more workers made the queue short. This is **scaling**. The cloud does the same with more servers.
+
+**Try:** guess first: ten workers and 50 users. How long does the slowest user wait? Then run it. (Answer: about 1 s.)
 
 Press **Ctrl + C** in window 1.
 
