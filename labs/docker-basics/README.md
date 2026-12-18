@@ -26,7 +26,7 @@ Windows: open **PowerShell** normally, not as administrator. Mac: use **Terminal
 
 Docker Desktop needs Windows 10 (22H2) or Windows 11 (23H2) or newer, with 8 GB RAM, or one of the last three macOS versions.
 
-The download is large.
+The download is about 600 MB.
 
 **Windows**
 1. Right-click PowerShell, choose *Run as administrator*, and run:
@@ -284,6 +284,7 @@ docker rmi myserver
 
 | You see | Do this |
 |---|---|
+| `The term 'docker' is not recognized` | Close PowerShell and open a new window. If it still fails, restart the laptop |
 | `failed to connect to the docker API` or `Cannot connect to the Docker daemon` | Open Docker Desktop and wait until the engine runs |
 | `The container name "/server1" is already in use` | `docker rm -f server1`, then run the command again |
 | `port is already allocated` or `ports are not available` | Exercise 3: use another laptop port |
