@@ -4,7 +4,7 @@
 
 Goal: see on your own laptop what an IP address, a port and a "slow website" are. Six short exercises.
 
-**You need:** your laptop and your phone on the same Wi-Fi. Do [Part 1](README.md) first.
+**You need:** your laptop, connected to your phone's hotspot or to the same Wi-Fi as your phone. Do [Part 1](README.md) first.
 
 Windows: use **PowerShell**. Mac: use **Terminal**. Your numbers will differ from the ones printed here.
 
@@ -106,9 +106,20 @@ Press **Ctrl + C** in both windows.
 
 ---
 
-## 3. Only this laptop, or your phone too? `127.0.0.1` and `0.0.0.0`
+## 3. Localhost or local network?
 
-**Break it:** start a server that listens only to its own laptop.
+Your webpage opens on your laptop, but not on your phone. The server runs, and the port is correct. So what is wrong?
+
+**The idea:** when you start a server, you choose who can open it.
+
+| You type | Your laptop | Your phone |
+|---|---|---|
+| `--bind 127.0.0.1` (localhost) | opens | does **not** open |
+| `--bind 0.0.0.0` (local network) | opens | opens |
+
+Now see it yourself. Connect your laptop to your phone's hotspot, and find your laptop's IP address again (exercise 1): it changes with the network.
+
+**Step 1: only your laptop.**
 
 Windows:
 ```powershell
@@ -118,13 +129,12 @@ Mac:
 ```bash
 python3 -m http.server 8000 -d shop --bind 127.0.0.1
 ```
+- On the laptop, open `http://localhost:8000/hello.txt`. It opens.
+- On the phone, open `http://<your laptop's IP address>:8000/hello.txt`. It does **not** open.
 
-1. On the laptop, open `http://localhost:8000/hello.txt`. It opens.
-2. On the phone, open `http://<your private IP address>:8000/hello.txt`. It does **not** open.
+**Why?** `127.0.0.1` is **localhost**: "this same computer". The server listens only there, so no other device can reach it.
 
-**Cause:** `127.0.0.1` means "this same laptop". The server listens only there, so the phone cannot reach it.
-
-**Fix:** press Ctrl + C. Start the server again. `0.0.0.0` means "every IPv4 address of this laptop".
+**Step 2: your phone too.** Press **Ctrl + C**. Change only the last part:
 
 Windows:
 ```powershell
@@ -134,8 +144,15 @@ Mac:
 ```bash
 python3 -m http.server 8000 -d shop --bind 0.0.0.0
 ```
-Now the phone opens it too. If it does not:
-- Check that the phone is on the same Wi-Fi as the laptop, not on mobile data or a guest Wi-Fi.
+Wait until you see `Serving HTTP`. Then reload on the phone. Now it opens.
+
+**Why?** `0.0.0.0` means "all the IP addresses of this laptop". The phone uses one of them.
+
+- `--bind` sets the **bind address**: the address where the server listens.
+- Real use: a database often listens only on localhost, so other computers cannot open it.
+
+**Phone still does not open it?**
+- Check that the laptop is on the phone's hotspot, and that you typed the laptop's new IP address.
 - On Windows, open the Start menu and search for *Allow an app through Windows Firewall*. Click *Change settings* and tick **both** boxes for every Python line.
 
 Press **Ctrl + C**.
@@ -247,6 +264,8 @@ Press **Ctrl + C** in window 1.
 | Private IP address | Your address inside your home network |
 | Public IP address | The address the internet sees |
 | Port | The number of the "door" where a server listens |
+| Localhost (`127.0.0.1`) | This same computer; no other device can reach it |
+| Bind address | The address where a server listens; `0.0.0.0` means all addresses of the computer |
 | Latency | Time for one trip there and back |
 | Bandwidth | How much data arrives each second |
 | Load | How many users ask at the same time |
