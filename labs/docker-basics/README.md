@@ -4,7 +4,7 @@
 
 Goal: run a web server in a container, break it, fix it, and pack your own webpage into an image. Eight short exercises.
 
-**You need:** your laptop and your home internet. You work alone. Do [Basic Networking, Part 2](../networking-basics/part-2.md) first: you will use ports again.
+**You need:** your laptop. Do [Basic Networking, Part 2](../networking-basics/part-2.md) first: you will use ports again.
 
 Windows: use **PowerShell**. Mac: use **Terminal**. Commands without a label are the same on both.
 
@@ -12,7 +12,7 @@ Windows: use **PowerShell**. Mac: use **Terminal**. Commands without a label are
 
 Docker Desktop needs Windows 10 (22H2) or Windows 11 (23H2) or newer, with 8 GB RAM, or one of the last three macOS versions.
 
-Install it at home. The download is large.
+The download is large.
 
 **Windows**
 1. Right-click PowerShell, choose *Run as administrator*, and run:

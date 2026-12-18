@@ -4,7 +4,7 @@
 
 Goal: see on your own laptop what an IP address, a port and a "slow website" are. Six short exercises.
 
-**You need:** your laptop, your home Wi-Fi and your phone. You do not need a friend. Do [Part 1](README.md) first.
+**You need:** your laptop and your phone on the same Wi-Fi. Do [Part 1](README.md) first.
 
 Windows: use **PowerShell**. Mac: use **Terminal**. Your numbers will differ from the ones printed here.
 
