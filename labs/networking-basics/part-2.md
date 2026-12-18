@@ -6,7 +6,7 @@ Goal: see on your own laptop what an IP address, a port and a "slow website" are
 
 **You need:** your laptop, connected to your phone's hotspot or to the same Wi-Fi as your phone. Do [Part 1](README.md) first.
 
-Windows: use **PowerShell**. Mac: use **Terminal**. Your numbers will differ from the ones printed here.
+Windows: open **PowerShell** normally, not as administrator. Mac: use **Terminal**. Your numbers will differ from the ones printed here.
 
 ## Prepare
 
@@ -14,6 +14,7 @@ Make two folders with one file in each, and get two small programs.
 
 Windows:
 ```powershell
+cd ~
 mkdir nethome
 cd nethome
 mkdir shop, kitchen
@@ -24,6 +25,7 @@ curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs
 ```
 Mac:
 ```bash
+cd ~
 mkdir nethome
 cd nethome
 mkdir shop kitchen
