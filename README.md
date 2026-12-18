@@ -41,7 +41,7 @@ bash ~/cse3091-labs/bin/lab-pull &
 ### Additional lab exercises for MLOps, CloudOps and DevOps
 
 > [!CAUTION]
-> Only these three exercises use **Windows** (or Mac). **All other labs use Linux**, because cloud servers run Linux. You need Docker Desktop only for exercise 3 here.
+> Only these three exercises use Windows or Mac. **All other labs use Linux.**
 
 | | Exercise | What you do |
 |---|---|---|
