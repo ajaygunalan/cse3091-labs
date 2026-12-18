@@ -18,6 +18,10 @@ You copy `server.py` to it. It does not run, because that computer has no Python
 
 Windows: open **PowerShell** normally, not as administrator. Mac: use **Terminal**. Commands without a label are the same on both.
 
+> [!CAUTION]
+> **This is the last lab on Windows.** From the next lab onwards, every lab uses **Linux**, because cloud servers run Linux.
+> You need **Docker Desktop** only on Windows and Mac. On Linux, Docker runs without it.
+
 ## Install Docker (once)
 
 **Why Docker Desktop?** Containers need Linux, and your laptop runs Windows or macOS. Docker Desktop adds a small Linux for you. You open it and leave it open; you type every command in PowerShell or Terminal. A cloud server already runs Linux, so it does not need Docker Desktop.

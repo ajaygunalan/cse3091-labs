@@ -40,6 +40,9 @@ bash ~/cse3091-labs/bin/lab-pull &
 
 ### Additional lab exercises for MLOps, CloudOps and DevOps
 
+> [!CAUTION]
+> Only these three exercises use **Windows** (or Mac). **All other labs use Linux**, because cloud servers run Linux. You need Docker Desktop only for exercise 3 here.
+
 | | Exercise | What you do |
 |---|---|---|
 | 1 | [**Basic Networking, Part 1**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open |
