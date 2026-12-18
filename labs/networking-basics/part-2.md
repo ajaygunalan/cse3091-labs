@@ -106,7 +106,7 @@ Press **Ctrl + C** in both windows.
 
 ---
 
-## 3. Who can knock? `127.0.0.1` and `0.0.0.0`
+## 3. Only this laptop, or your phone too? `127.0.0.1` and `0.0.0.0`
 
 **Break it:** start a server that listens only to its own laptop.
 
