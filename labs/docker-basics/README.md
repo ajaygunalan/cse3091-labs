@@ -8,7 +8,7 @@ You copy `server.py` to it. It does not run, because that computer has no Python
 
 **Docker solves this.** It packs `server.py` **and** Python into one box. Any computer with Docker can run the box.
 
-**Today:** you pack your own server into a box, and then you start three servers from it.
+**Today:** you see a program that cannot run on your laptop, and you run it with Docker. Then you pack your own server into a box, and start three servers from it.
 
 | Word | Meaning |
 |---|---|
@@ -54,7 +54,35 @@ You see `Hello from Docker!`.
 
 ---
 
-## 1. Pack your server into a box
+## 1. A program that does not run on your laptop
+
+This one-line program runs **only on Python 2**. Your laptop has Python 3. Try it.
+
+Windows:
+```powershell
+python -c "print 'Hello from Python 2'"
+```
+Mac:
+```bash
+python3 -c "print 'Hello from Python 2'"
+```
+You see `SyntaxError: Missing parentheses in call to 'print'`.
+
+**Why?** The program is correct, but your Python is the wrong version. So what can you do? You could install Python 2 too, but then you have two versions on one laptop, and you must do the same on every other computer.
+
+**Fix:** run the same program in a box that has Python 2:
+```
+docker run --rm python:2.7-slim python -c "print 'Hello from Python 2'"
+```
+You see `Hello from Python 2`. The first time, Docker downloads the box. (`--rm` deletes the container when it ends.)
+
+Check your laptop again. Windows: `python --version`. Mac: `python3 --version`. It still has Python 3. Docker did not change it.
+
+**What you learned:** what a program needs to run, such as the right Python version, is called a **dependency**. Docker packs the program **with** its dependencies, so the version always matches.
+
+---
+
+## 2. Pack your server into a box
 
 **Step 1: make a folder, and get three files.** `server.py` and `crowd.py` are the programs from Networking Part 2. `Dockerfile` is new.
 
@@ -96,7 +124,7 @@ The first time, Docker downloads Python for the box. You now have an **image** w
 
 ---
 
-## 2. Run your server from the box
+## 3. Run your server from the box
 
 If `server.py` still runs in another window, stop it there with **Ctrl + C**. Then:
 ```
@@ -131,7 +159,7 @@ You see `Python 3.12`. It is the box's own Python, not your laptop's. So the box
 
 ---
 
-## 3. Start more servers
+## 4. Start more servers
 
 One server is not enough, so start a second one from the same image:
 ```
@@ -154,7 +182,7 @@ Open `http://localhost:8001` and `http://localhost:8002`. Both work.
 
 ---
 
-## 4. The server runs, but the webpage does not open
+## 5. The server runs, but the webpage does not open
 
 This time, forget the `-p`:
 ```
@@ -183,48 +211,43 @@ docker rm -f server2 server3 server4
 
 ---
 
-## 5. Look at it, stop it, start it
+## 6. Stop a container, and start it again
 
-See what your server printed, and how much CPU and memory it uses:
-```
-docker logs server1
-docker stats --no-stream
-```
-Stop it. This needs about 10 seconds:
+When you stop a container, is it deleted? Find out.
+
+**Step 1: stop it.** This needs about 10 seconds:
 ```
 docker stop server1
 ```
-Reload `http://localhost:8000`. The webpage does not open. Is the container deleted?
+Reload `http://localhost:8000`. The webpage does not open.
+
+**Step 2: look for it.** `docker ps` shows only the running containers, so `server1` is not in the list. Add `-a` (all) to see the stopped ones too:
 ```
+docker ps
 docker ps -a
 ```
-No. `server1` is still there, and it says `Exited`. Start it again:
+`server1` is still there, and it says `Exited`. So it is stopped, **not deleted**.
+
+**Step 3: start it again.**
 ```
 docker start server1
 ```
 Reload. The webpage opens again.
 
+| Command | What it does |
+|---|---|
+| `docker run` | makes a **new** container and starts it |
+| `docker stop` | stops it, but keeps it |
+| `docker start` | starts the **same** container again |
+| `docker rm` | deletes it |
+
 ---
 
-## 6. Change your server, and keep the change
+## 7. Put your name on the webpage
 
-**Step 1: change it inside the container.** The first command changes the text in the box, and the second one starts the server again (about 10 seconds):
-```
-docker exec server1 sed -i "s/Hello from the server/Changed inside/" /server.py
-docker restart server1
-```
-Reload `http://localhost:8000`. You see `Changed inside`.
+The webpage says `Hello from the server`. You want it to say your name.
 
-**Step 2: delete the container, and start a new one.**
-```
-docker rm -f server1
-docker run -d -p 8000:8000 --name server1 myserver
-```
-Reload. `Hello from the server` is back. Your change is **gone**.
-
-**Why?** You changed the container, not the image. A new container always starts from the image.
-
-**Step 3: change the file on your laptop.** Open it:
+**Step 1: change the file on your laptop.**
 
 Windows:
 ```powershell
@@ -234,19 +257,32 @@ Mac:
 ```bash
 open -e server.py
 ```
-Change only the words `Hello from the server` to `Hello from` and your name. Keep the `b"` before them and the `\n"` after them. Save the file.
+Find `Hello from the server`. Change only `the server` to your name, and save the file.
 
-**Step 4: make the image again, and run it.**
+Reload `http://localhost:8000`. **Nothing changed.**
+
+**Why?** The box has its own copy of `server.py`. Docker made that copy when you built the image. You changed only the file on your laptop.
+
+**Step 2: build the image again.** Now the new file goes into the box:
 ```
 docker build -t myserver .
+```
+Reload. **Still nothing changed.**
+
+**Why?** `server1` is an old container. It started from the old image.
+
+**Step 3: replace the old container with a new one.**
+```
 docker rm -f server1
 docker run -d -p 8000:8000 --name server1 myserver
 ```
-Reload. You see your name. It now stays, because it is in the **image**.
+Reload. You see your name.
+
+**Remember:** change the file → **build** the image → **run** a new container. This is how teams update a real website.
 
 ---
 
-## 7. Two containers talk to each other
+## 8. Two containers talk to each other
 
 A real website has more than one container, for example a server and a database. How does one find the other? **By name**, if both are on the same Docker network.
 
@@ -287,7 +323,7 @@ docker rmi myserver
 | `The term 'docker' is not recognized` | Close PowerShell and open a new window. If it still fails, restart the laptop |
 | `failed to connect to the docker API` or `Cannot connect to the Docker daemon` | Open Docker Desktop and wait until the engine runs |
 | `The container name "/server1" is already in use` | `docker rm -f server1`, then run the command again |
-| `port is already allocated` or `ports are not available` | Exercise 3: use another laptop port |
+| `port is already allocated` or `ports are not available` | Exercise 4: use another laptop port |
 | Docker Desktop says virtualization is off (Windows) | Turn on virtualization in the BIOS, then restart |
 | The browser shows an old webpage | Reload with Ctrl + Shift + R (Mac: Cmd + Shift + R) |
 
@@ -299,8 +335,9 @@ docker rmi myserver
 | Image | The packed box: your program and what it needs |
 | Container | A running copy of an image |
 | `-p 8001:8000` | Laptop port 8001 leads to container port 8000 |
+| Dependency | What a program needs to run, such as the right Python version |
 | Docker network | Lets containers find each other by name |
 
-**Think:** in exercise 3 you had three servers on three ports. But users know only one address. Who sends each user to a free server? A **load balancer**, a later topic.
+**Think:** in exercise 4 you had three servers on three ports. But users know only one address. Who sends each user to a free server? A **load balancer**, a later topic.
 
 **Next:** [Lab 2: Containerising the stack](../lab-02-containers/README.md)
