@@ -17,7 +17,7 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         with free_workers:   # wait here until a worker is free
             time.sleep(0.2)  # the work
-        body = b"Here is your ticket\n"
+        body = b"Hello from the server\n"
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Content-Length", str(len(body)))

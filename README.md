@@ -42,9 +42,9 @@ bash ~/cse3091-labs/bin/lab-pull &
 
 | | Exercise | What you do |
 |---|---|---|
-| 1 | [**Basic Networking, Part 1**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat with a friend, find out why a webpage does not open |
+| 1 | [**Basic Networking, Part 1**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open |
 | 2 | [**Basic Networking, Part 2**](labs/networking-basics/part-2.md) | IP addresses, ports and performance: why a website becomes slow |
-| 3 | [**Basic Docker**](labs/docker-basics/README.md) | Run a ready-made box, make your own box, then run three copies of the ticket website |
+| 3 | [**Basic Docker**](labs/docker-basics/README.md) | Run a ready-made box, make your own box, then run three copies of your server |
 
 ### Other universities' cloud courses
 - [IISc DS 252: Introduction to Cloud Computing](https://cds.iisc.ac.in/ds252/): containers, Kubernetes, CI/CD, Terraform, MLOps and LLMOps

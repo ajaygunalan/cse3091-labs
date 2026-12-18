@@ -2,7 +2,7 @@
 
 [← Networking Part 2](../networking-basics/part-2.md) · [All labs](../../README.md)
 
-**The story so far:** the ticket website was slow, and more workers made it fast. For a very big crowd, one computer is not enough. You need the same server on many computers, but on each new computer Python is missing, or it is a different version.
+**The story so far:** the website was slow, and more workers made it fast. For a very big crowd, one computer is not enough. You need the same server on many computers, but on each new computer Python is missing, or it is a different version.
 
 **Docker solves this.** It packs a program together with everything it needs, into one box. Any computer with Docker can run the box with one command.
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | A. Run a ready-made box | 1–4 | Start a web server, stop it, and fix two port problems |
 | B. Make your own box | 5–6 | Lose a change, then pack your own webpage so that it stays |
-| C. Run the ticket website from a box | 7–8 | Connect two containers, then start three copies of the ticket server |
+| C. Run your own server from a box | 7–8 | Connect two containers, then start three copies of your server |
 
 **Three words to know:**
 
@@ -238,7 +238,7 @@ Reload. Your webpage is **still there**, because now it is in the image.
 
 ---
 
-# Part C. Run the ticket website from a box
+# Part C. Run your own server from a box
 
 ## 7. Two containers talk to each other
 
@@ -267,7 +267,7 @@ You see `Connection refused`.
 
 ---
 
-## 8. The ticket website in a box
+## 8. Your own server in a box
 
 Back to the story. You pack `server.py` **with its own Python**, and then you start three copies of it.
 
@@ -277,20 +277,20 @@ Windows:
 ```powershell
 curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/server.py
 curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/crowd.py
-curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/docker-basics/Dockerfile.tickets
+curl.exe -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/docker-basics/Dockerfile.server
 ```
 Mac:
 ```bash
 curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/server.py
 curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/networking-basics/crowd.py
-curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/docker-basics/Dockerfile.tickets
+curl -O https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/docker-basics/Dockerfile.server
 ```
-Open `Dockerfile.tickets` and read the recipe: start from Python, copy in `server.py`, and run it with 10 workers.
+Open `Dockerfile.server` and read the recipe: start from Python, copy in `server.py`, and run it with 10 workers.
 
 **Step 2: build the image, and run it.** If `server.py` still runs in another window, stop it first with Ctrl + C.
 ```
-docker build -t tickets -f Dockerfile.tickets .
-docker run -d -p 8000:8000 --name tickets tickets
+docker build -t myserver -f Dockerfile.server .
+docker run -d -p 8000:8000 --name server1 myserver
 ```
 
 **Step 3: send 20 users.**
@@ -303,15 +303,15 @@ Mac:
 ```bash
 python3 crowd.py 20
 ```
-`Users served: 20 of 20`. The ticket website now runs in a box.
+`Users served: 20 of 20`. Your server now runs in a box.
 
 **Step 4: start two more copies.** Each copy needs its own laptop port:
 ```
-docker run -d -p 8001:8000 --name tickets2 tickets
-docker run -d -p 8002:8000 --name tickets3 tickets
+docker run -d -p 8001:8000 --name server2 myserver
+docker run -d -p 8002:8000 --name server3 myserver
 docker ps
 ```
-Open `http://localhost:8001` and `http://localhost:8002`. Both say `Here is your ticket`.
+Open `http://localhost:8001` and `http://localhost:8002`. Both say `Hello from the server`.
 
 **What you learned:** you started two more servers with two commands, and you installed nothing. On another computer with Docker, the same recipe gives the same server. This is how the cloud handles a big crowd: it starts more containers.
 
@@ -327,9 +327,9 @@ docker stats --no-stream
 ## Clean up
 
 ```
-docker rm -f web tickets tickets2 tickets3
+docker rm -f web server1 server2 server3
 docker network rm mynet
-docker rmi mypage tickets
+docker rmi mypage myserver
 ```
 
 ## Stuck?

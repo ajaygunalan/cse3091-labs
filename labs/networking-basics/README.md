@@ -2,7 +2,7 @@
 
 [All labs](../../README.md) · [Part 2 →](part-2.md)
 
-Goal: run a web server on your laptop, reach it from your phone, chat with a friend, and find out why a webpage does not open, with the five network commands engineers use most.
+Goal: run a web server on your laptop, reach it from your phone, chat between two laptops, and find out why a webpage does not open, with the five network commands engineers use most.
 
 Windows: use **PowerShell**. Mac: use **Terminal**.
 
@@ -93,7 +93,7 @@ Press **Ctrl + C** in the server window to stop it. Reload on the phone: it no l
 
 ---
 
-## 4. Chat with a friend
+## 4. Chat between two laptops
 
 Both laptops join **one** hotspot. Both of you get the chat program (`curl` asks a server for a file; `-O` saves it):
 

@@ -208,13 +208,13 @@ curl -s -o /dev/null -w "%{speed_download} bytes per second, %{time_total} secon
 
 ## 6. Load: why does a website become slow?
 
-You measured the network, and it is fast. But on the day the concert tickets go on sale, the ticket website is very slow. Why?
+You measured the network, and it is fast. But when many users come at the same moment, the website is slow. Why?
 
-**Load** is how many users ask at the same time. Today you are the ticket website, and a small program plays the users.
+**Load** is how many users ask at the same time. You run the website, and a small program plays the users.
 
 | Window | Program | What it does |
 |---|---|---|
-| 1 | `server.py` | the ticket website; each ticket needs 0.2 seconds of work |
+| 1 | `server.py` | the website; each user needs 0.2 seconds of work |
 | 2 | `crowd.py` | the users; all of them come at the same moment |
 
 Open two windows. In each one, type `cd nethome` first.
@@ -255,9 +255,9 @@ python3 crowd.py 20
 ```
 `Slowest user waited: 4.1 s`. The same website is now slow.
 
-**Why?** One worker serves one user at a time. The others wait in a queue, like 20 people at one ticket counter: 20 × 0.2 s = 4 s.
+**Why?** One worker serves one user at a time. The others wait in a queue: 20 × 0.2 s = 4 s.
 
-**Step 4: open ten counters.** In **window 1**, press **Ctrl + C**. Then start ten workers:
+**Step 4: use ten workers.** In **window 1**, press **Ctrl + C**. Then start the website with ten workers:
 
 Windows:
 ```powershell
@@ -309,7 +309,7 @@ Press **Ctrl + C** in window 1.
 
 ## Next: why Docker?
 
-Ten workers made the ticket website fast. But what if 10,000 users come?
+Ten workers made the website fast. But what if 10,000 users come?
 
 1. One laptop is not enough. You need **more computers**.
 2. So you copy `server.py` to a second computer. It does not run: Python is missing, or it is a different version.
