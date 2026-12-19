@@ -284,7 +284,15 @@ Reload. You see your name.
 
 ## 8. Two containers talk to each other
 
-A real website has more than one container, for example a server and a database. How does one find the other? **By name**, if both are on the same Docker network.
+A real website often has two containers: a **server** that shows the pages, and a **database** that stores the data, such as users and orders.
+
+**Why two, and not one?**
+- Many users come: you start more servers, but you keep **one** database.
+- You update the server: the data stays safe, because it is in the other container.
+
+So the server must find the database. How? Think of each container as a **small computer**. Put both on the same network, and one finds the other **by its name**.
+
+Here, `server1` is the one to find. A second, very small container, `alpine`, visits it.
 
 **Step 1: make a network, and put `server1` on it.**
 ```
@@ -292,19 +300,38 @@ docker network create mynet
 docker network connect mynet server1
 ```
 
-**Step 2: ask `server1` from a second container.** `alpine` is a very small Linux, and `wget` asks for a webpage:
+**Step 2: visit `server1` from the second container.**
 ```
 docker run --rm --network mynet alpine wget -qO- http://server1:8000
 ```
-You see your server's text. Docker turned the name `server1` into an IP address. (`--rm` deletes the second container when it ends.)
+You see the text of your webpage. `alpine` found `server1` by its name.
 
-**Step 3: now ask `localhost`.**
+| Part of the command | Meaning |
+|---|---|
+| `docker run` | make a new container and start it |
+| `--rm` | **remove** the container when it finishes |
+| `--network mynet` | put it on the same network as `server1` |
+| `alpine` | the image: a very small Linux |
+| `wget -qO-` | visit an address and print the page, like `curl` |
+| `http://server1:8000` | the address: the container's **name**, then the port |
+
+Everything **before** `alpine` is for Docker. Everything **after** it runs inside the new container.
+
+**Step 3: now visit `localhost`.**
 ```
 docker run --rm --network mynet alpine wget -qO- http://localhost:8000
 ```
-You see `Connection refused`.
+You see `Connection refused`. This is the **expected** result. (Ignore the "What's next" message from Docker.)
 
-**Why?** You know this from Networking Part 2: localhost means "this same computer". Inside a container, localhost is **that container**, not your laptop and not `server1`. So use the name.
+**Why?** Localhost always means "this same computer". You saw it in [Networking Part 2, exercise 3](../networking-basics/part-2.md#3-localhost-or-local-network): `localhost` on the phone is the phone, not your laptop. It is the same here:
+
+| Where you type `localhost` | What it means |
+|---|---|
+| on your laptop | your laptop |
+| on your phone | your phone |
+| inside the `alpine` container | the `alpine` container, and no server runs there |
+
+**Remember:** to reach another container, use the **same network** and its **name**, not `localhost`.
 
 ---
 
