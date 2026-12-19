@@ -43,11 +43,11 @@ bash ~/cse3091-labs/bin/lab-pull &
 > [!CAUTION]
 > Only these three exercises use Windows or Mac. **All other labs use Linux.**
 
-| | Exercise | What you do |
+| Part | Exercise | What you do |
 |---|---|---|
-| 1 | [**Basic Networking, Part 1**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open |
-| 2 | [**Basic Networking, Part 2**](labs/networking-basics/part-2.md) | IP addresses, ports and performance: why a website becomes slow |
-| 3 | [**Basic Docker**](labs/docker-basics/README.md) | Run a Python 2 program on a Python 3 laptop, pack your server from Part 2 into a box, start three servers from it, update your webpage, and connect two containers |
+| 1 | [**Part 1: Basic Networking**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open |
+| 2 | [**Part 2: IP addresses, ports and performance**](labs/networking-basics/part-2.md) | Private and public IP, localhost, and why a website becomes slow |
+| 3 | [**Part 3: Basic Docker**](labs/docker-basics/README.md) | Run a Python 2 program on a Python 3 laptop, pack your server from Part 2 into a box, start three servers from it, update your webpage, and connect two containers |
 
 ### Other universities' cloud courses
 - [IISc DS 252: Introduction to Cloud Computing](https://cds.iisc.ac.in/ds252/): containers, Kubernetes, CI/CD, Terraform, MLOps and LLMOps

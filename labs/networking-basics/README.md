@@ -1,4 +1,4 @@
-# Basic Networking for MLOps, CloudOps and DevOps · Part 1
+# Part 1: Basic Networking for MLOps, CloudOps and DevOps
 
 [All labs](../../README.md) · [Part 2 →](part-2.md)
 

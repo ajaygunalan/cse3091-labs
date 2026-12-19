@@ -1,8 +1,8 @@
-# Basic Docker for MLOps, CloudOps and DevOps
+# Part 3: Basic Docker for MLOps, CloudOps and DevOps
 
-[← Networking Part 2](../networking-basics/part-2.md) · [All labs](../../README.md)
+[← Part 2](../networking-basics/part-2.md) · [All labs](../../README.md)
 
-In Networking Part 2, many users came, and one server was not enough. **You need more servers.** So how do you start the same server on another computer?
+In Part 2, many users came, and one server was not enough. **You need more servers.** So how do you start the same server on another computer?
 
 You copy `server.py` to it. It does not run, because that computer has no Python, or a different version.
 
@@ -84,7 +84,7 @@ Check your laptop again. Windows: `python --version`. Mac: `python3 --version`. 
 
 ## 2. Pack your server into a box
 
-**Step 1: make a folder, and get three files.** `server.py` and `crowd.py` are the programs from Networking Part 2. `Dockerfile` is new.
+**Step 1: make a folder, and get three files.** `server.py` and `crowd.py` are the programs from Part 2. `Dockerfile` is new.
 
 Windows:
 ```powershell
@@ -323,7 +323,7 @@ docker run --rm --network mynet alpine wget -qO- http://localhost:8000
 ```
 You see `Connection refused`. This is the **expected** result. (Ignore the "What's next" message from Docker.)
 
-**Why?** Localhost always means "this same computer". You saw it in [Networking Part 2, exercise 3](../networking-basics/part-2.md#3-localhost-or-local-network): `localhost` on the phone is the phone, not your laptop. It is the same here:
+**Why?** Localhost always means "this same computer". You saw it in [Part 2, exercise 3](../networking-basics/part-2.md#3-localhost-or-local-network): `localhost` on the phone is the phone, not your laptop. It is the same here:
 
 | Where you type `localhost` | What it means |
 |---|---|

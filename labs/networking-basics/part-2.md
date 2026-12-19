@@ -1,6 +1,6 @@
-# Basic Networking for MLOps, CloudOps and DevOps · Part 2: IP addresses, ports and performance
+# Part 2: IP addresses, ports and performance
 
-[← Part 1](README.md) · [All labs](../../README.md) · [Docker basics →](../docker-basics/README.md)
+[← Part 1](README.md) · [All labs](../../README.md) · [Part 3: Docker →](../docker-basics/README.md)
 
 Goal: see on your own laptop what an IP address, a port and a "slow website" are. Six short exercises.
 
@@ -317,4 +317,4 @@ Ten workers made the website fast. But what if 10,000 users come?
 
 **Docker** solves this. It packs `server.py` **together with** Python and the files it needs, into one box. Any computer with Docker can run the box with one command.
 
-**Start:** [Docker basics](../docker-basics/README.md)
+**Start:** [Part 3: Docker](../docker-basics/README.md)
