@@ -2,52 +2,26 @@
 
 **Lab: AB1-206**
 
-![A concert crowd at Bridgestone Arena, Nashville](labs/lab-01-localhost-to-cloud/site/nashville-crowd.jpg)
-<sub>Photo: Hart1300caleigh, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jonas_Brothers_Nashville_Concert.jpg).</sub>
+First the prerequisites, on your own laptop. Then the AWS labs, on the real Amazon cloud, from the terminal.
 
-**Sabrina Carpenter Live in Nashville:** build the ticket site, scale it for the 10:00 AM rush, run it every day, then secure it and recover it when disaster hits.
+## Prerequisites
 
-### Before you start (once, on the lab PC)
+| Part | Exercise | What you do | Animation |
+|---|---|---|---|
+| 1 | [**Basic Networking**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open | [▶ Watch](https://claude.ai/artifact/53s739n2JiFQ9ik4kYmoXY) |
+| 2 | [**IP addresses, ports and performance**](labs/networking-basics/part-2.md) | Private and public IP, localhost, and why a website becomes slow | [▶ Watch](https://claude.ai/artifact/9BZMAuFc1Qa1rp4fovH175) |
+| 3 | [**Basic Docker**](labs/docker-basics/README.md) | Run a Python 2 program on a Python 3 laptop, pack your server into a box, start three servers from it, update your webpage, and connect two containers | [▶ Watch](https://claude.ai/artifact/6jEznbuTrmLFJ9dyPq7ta5) |
 
-Open a terminal (`Ctrl`+`Alt`+`T`) and paste:
-```bash
-git clone https://github.com/ajaygunalan/cse3091-labs ~/cse3091-labs
-echo 'export PATH=~/cse3091-labs/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
-docker run --rm hello-world
-bash ~/cse3091-labs/bin/lab-pull &
-```
-> 🍎 Mac: open a terminal with `Cmd`+`Space`, "Terminal"; in line 2, write `~/.zshrc` for `~/.bashrc` (both times)
+> [!NOTE]
+> The prerequisites use Windows or Mac. **The AWS labs use Linux.**
 
-✅ `Hello from Docker!` appears. You start Floci, the AWS simulator, in Lab 1, Step 3.
+## AWS labs
 
-### 1 · Build it
-1. 👉 **This week:** [From localhost to the cloud: web hosting, reverse proxy and database under load](labs/lab-01-localhost-to-cloud/)
-2. ⏭️ **Finished Lab 1? Start this one:** [Containerising the stack: Docker, Docker Compose and PostgreSQL](labs/lab-02-containers/)
-3. Concurrency control: transactions, row locks and idempotent payments
+You need your **AWS Academy** invitation (in your VIT email). You use its website only to start a lab and copy your key. Everything else is in the terminal.
 
-### 2 · Scale it
-4. Horizontal scaling: load balancing and stateless replicas
-5. Elasticity: autoscaling, a virtual waiting room and serverless functions
-
-### 3 · Run it
-6. Orchestration: Kubernetes self-healing and rolling updates
-7. Continuous delivery: CI/CD with GitHub Actions and GitOps with Argo CD
-8. Observability: Prometheus, Grafana, SLOs and a live sales dashboard
-
-### 4 · Secure and recover
-9. Security: HTTPS, web application firewall, bot defence and secrets
-10. Disaster recovery: Infrastructure as Code with Terraform and a region failover drill
-
-### Additional lab exercises for MLOps, CloudOps and DevOps
-
-> [!CAUTION]
-> Only these three exercises use Windows or Mac. **All other labs use Linux.**
-
-| Part | Exercise | What you do |
+| Lab | Title | What you do |
 |---|---|---|
-| 1 | [**Part 1: Basic Networking**](labs/networking-basics/README.md) | Run a web server, open it from your phone, chat between two laptops, find out why a webpage does not open |
-| 2 | [**Part 2: IP addresses, ports and performance**](labs/networking-basics/part-2.md) | Private and public IP, localhost, and why a website becomes slow |
-| 3 | [**Part 3: Basic Docker**](labs/docker-basics/README.md) | Run a Python 2 program on a Python 3 laptop, pack your server from Part 2 into a box, start three servers from it, update your webpage, and connect two containers |
+| 1 | 👉 [**A café website that takes orders**](labs/aws-01-cafe-website/README.md) | Rent a computer, install a website with a database, keep its password in a safe, and copy the machine to another part of the world |
 
 ### Other universities' cloud courses
 - [IISc DS 252: Introduction to Cloud Computing](https://cds.iisc.ac.in/ds252/): containers, Kubernetes, CI/CD, Terraform, MLOps and LLMOps
