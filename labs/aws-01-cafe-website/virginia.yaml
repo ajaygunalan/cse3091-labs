@@ -1,0 +1,19 @@
+# The order form for your computer in Virginia.
+
+# Which system? The newest Amazon Linux.
+ImageId: resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+# How big? Small: 2 processors and 2 GB of memory.
+InstanceType: t3.small
+
+# How many computers? One.
+MinCount: 1
+MaxCount: 1
+
+# Which firewall? The one you made.
+SecurityGroups: [cafe-web]
+
+# What is its name?
+TagSpecifications:
+  - ResourceType: instance
+    Tags: [{Key: Name, Value: cafe-dev}]

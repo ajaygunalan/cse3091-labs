@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deletes everything YOU made in this lab, in both Regions, so you can start again.
-# It touches only things with the tag Lab=cafe, or a name that starts with cafe- or /cafe/.
+# It touches only machines behind the cafe-web firewall, and things named cafe-... or /cafe/...
 export AWS_PAGER=""
 acct=$(aws sts get-caller-identity --query Account --output text 2>/dev/null) || { echo "❌ AWS does not know you. Your key is missing or old: do Step 1 again."; exit 1; }
 echo "This deletes your café machines, images, secrets, firewalls and login key in account $acct."
@@ -8,7 +8,7 @@ read -r -p "Type yes to continue: " ok; [ "$ok" = yes ] || { echo "Nothing was d
 
 clean() {
   r=$1
-  ids=$(aws ec2 describe-instances --region $r --filters Name=tag:Lab,Values=cafe Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId' --output text)
+  ids=$(aws ec2 describe-instances --region $r --filters Name=instance.group-name,Values=cafe-web Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId' --output text)
   if [ -n "$ids" ]; then
     aws ec2 terminate-instances --region $r --instance-ids $ids >/dev/null && echo "$r: deleting machines, about 1 minute ..."
     aws ec2 wait instance-terminated --region $r --instance-ids $ids
@@ -28,5 +28,5 @@ clean() {
   echo "✅ $r is clean"
 }
 clean us-east-1 & clean us-west-2 & wait
-rm -f ~/cafe/cafe-key.pem
+rm -f "$(dirname "$0")/cafe-key.pem"
 echo "Start again at Step 2. If your key is old, start at Step 1."

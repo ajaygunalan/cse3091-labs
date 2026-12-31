@@ -39,6 +39,7 @@ grep -qF "$line" "$rc" 2>/dev/null || echo "$line" >> "$rc"
 
 "$real_aws" configure set region us-east-1
 "$real_aws" configure set cli_pager ""
+"$real_aws" configure set output text
 echo "✅ curl, unzip and ssh are here"
 echo "✅ $("$real_aws" --version | cut -d' ' -f1)"
 echo "Now close this terminal and open a new one."

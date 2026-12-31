@@ -1,0 +1,8 @@
+...@style
+customer: Customer {class: person}
+dev: "Your computer\nin Virginia" {class: computer; site: "Café website" {class: part}; db: "Menu and orders" {class: store}}
+safe: "Safe with\nthe password" {class: safe}
+prod: "The copy\nin Oregon" {class: computer; site: "Café website" {class: part}; db: "Menu and orders" {class: store}}
+customer -> dev: "orders" {class: line}
+dev -> safe: "shows its badge" {class: line}
+dev -> prod: "photo" {class: copy}

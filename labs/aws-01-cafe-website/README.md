@@ -1,250 +1,383 @@
-# AWS Lab 1 · A café website that takes orders: EC2, Secrets Manager and a copy in a second Region
+# AWS Lab 1 · A café website that takes orders
 
-[← All labs](../../README.md)
+[← All labs](../../README.md) · [▶ Watch the animation](https://claude.ai/artifact/7AdLCcxVES35FRbDijB9h1)
 
-A café wants customers to order online. Its page must change with every order, so a plain file is not enough. It needs a *dynamic website*: a program that builds each page, and a *database* that remembers the orders.
+A café wants customers to order online. In this lab you rent a computer from Amazon, and it becomes the café's website.
 
-You rent a computer on the real AWS, called an *EC2 instance*, and install the website on it. The database password does not belong in the code, so you keep it in *Secrets Manager*, AWS's safe for passwords.
-
-Last, you copy the whole machine to another *Region*, a group of AWS data centres in another part of the world. Now the café has one website for testing and one for customers.
-
-**You do everything in the terminal.** You use the AWS Academy website only to start the lab and copy your key.
+You type **one small command at a time**. After each command, check what you see. Then go on.
 
 ## The whole picture
 
-```mermaid
-flowchart LR
-  PC["Your PC<br>aws commands + ssh"]
-  B["Customer's browser"]
-  subgraph E["Region us-east-1 (Virginia)"]
-    subgraph M1["cafe-dev (EC2)"]
-      W1["Web server + café app"] --> D1[("Database")]
-    end
-    S1["Secrets Manager"]
-  end
-  subgraph O["Region us-west-2 (Oregon)"]
-    M2["cafe-prod (EC2)<br>a copy"]
-    S2["Secrets Manager"]
-  end
-  PC --> M1
-  B --> W1
-  M1 -- "password?" --> S1
-  M1 -. "image (AMI)" .-> M2
-  M2 -- "password?" --> S2
-```
+![The customer orders on your computer in Virginia. The computer shows its badge to open the safe with the password. A photo of the computer makes a copy in Oregon.](pictures/whole-picture.svg)
 
-| Word | What it is |
+| Step | What you do |
 |---|---|
-| **EC2 instance** | A computer you rent from AWS |
-| **Security group** | Its firewall: which doors (ports) are open |
-| **Key pair** | Your login key for that computer |
-| **Secrets Manager** | A safe for passwords |
-| **IAM role** | A badge that lets a machine use other AWS services |
-| **AMI** | A saved copy of a whole machine |
-| **Region** | A group of AWS data centres, such as Virginia or Oregon |
+| 0 | Install the tools |
+| 1 | Get your key |
+| 2 | Build a firewall |
+| 3 | Rent a computer that becomes the café website |
+| 4 | Put the password in a safe |
+| 5 | Give the computer a badge, so it can open the safe |
+| 6 | Copy the website to Oregon |
+| 7 | Clean up |
 
-**You need:** a Linux PC, about 60 minutes, and your AWS Academy invitation accepted. Copy each command exactly. Do not go on until you see the check.
+**You need:** a Linux PC and about 60 minutes. Accept the **AWS Academy** invitation in your VIT email first.
 
 ---
 
-## Step 0 · Install the tools (once per computer)
+## Step 0 · Install the tools (only once)
 
-Open a terminal (`Ctrl`+`Alt`+`T`) and paste:
+![You type a command. Your PC sends it to Amazon's computers.](pictures/step-0.svg)
+
+The **terminal** is a window where you type commands. You type one line, press `Enter`, and the computer does it.
+
+**0.1** Open the terminal: press `Ctrl` + `Alt` + `T`.
+
+**0.2** Try your first command. Type this and press `Enter`:
 ```bash
-git clone https://github.com/ajaygunalan/cse3091-labs ~/cse3091-labs 2>/dev/null || git -C ~/cse3091-labs pull
-bash ~/cse3091-labs/labs/aws-01-cafe-website/install-tools.sh
+ls
 ```
-- Line 1 gets the lab files. If you have them already, it updates them.
-- Line 2 checks `curl`, `unzip` and `ssh`, and installs the AWS CLI (the `aws` command). You need no admin password.
+`ls` means **list**: show me the files that are here. **You see:** the names of your files and folders.
 
-> 🍎 Mac: run `brew install awscli` first.
-
-Check: you see three ✅ lines. **Close the terminal and open a new one.**
-
-## Step 1 · Start the lab and connect your key
-
-AWS must know who you are. AWS Academy gives you a key that works for this lab session only.
-
-**On the website:**
-1. Log in to AWS Academy. Open **Modules → Module 5 → Challenge (Cafe) lab: Creating a Dynamic Website for the Café**.
-2. Click **Start Lab**. Wait until the dot beside **AWS** is **green**.
-3. Click **AWS Details**, then **Show** beside "AWS CLI". Copy the whole text, from `[default]` to the end.
-
-**In the terminal:** type this line and press `Enter`.
+**0.3** Download the lab files:
 ```bash
-mkdir -p ~/.aws && chmod 700 ~/.aws && cat > ~/.aws/credentials
+git clone https://github.com/ajaygunalan/cse3091-labs
 ```
-Now paste the key (`Ctrl`+`Shift`+`V`), press `Enter`, then press `Ctrl`+`D`. `cat >` saves what you paste in the file `~/.aws/credentials`.
+`git clone` means **download a copy**. **You see:** `Receiving objects: 100%`.
 
-Ask AWS who you are:
+It says `already exists`? You have the files from before. That is fine: go on.
+
+**0.4** Look again:
 ```bash
-chmod 600 ~/.aws/credentials
-aws sts get-caller-identity
+ls
 ```
-Check: you see `"Account"` with 12 digits, and `voclabs` in the last line. You are in.
+**You see:** a new folder, `cse3091-labs`.
+
+**0.5** Go into the folder of this lab:
+```bash
+cd ~/cse3091-labs/labs/aws-01-cafe-website
+```
+`cd` means **change directory**: go into this folder. A directory is a folder.
+
+**0.6** Get the newest files:
+```bash
+git pull
+```
+**You see:** `Already up to date`, or a list of new files.
+
+**0.7** Install the AWS tool:
+```bash
+bash install-tools.sh
+```
+`bash` means **run this file**. The file downloads and installs the tool for you.
+
+**You see:** two ✅ lines. If you see ❌, read the line and call your teacher.
+
+**0.8** Close the terminal. Open a new one.
+
+**0.9** A new terminal always starts in your home folder. So go into the lab folder again:
+```bash
+cd ~/cse3091-labs/labs/aws-01-cafe-website
+```
+> [!IMPORTANT]
+> Do **0.9** every time you open a new terminal.
+
+---
+
+## Step 1 · Get your key (every class)
+
+![Copy your key from the AWS Academy website and paste it in your terminal. AWS says: I know you.](pictures/step-1.svg)
+
+AWS must know who you are. So AWS Academy gives you a key. It works for one class only.
+
+**1.1** Open the lab page and log in: **[Café lab on AWS Academy](https://awsacademy.instructure.com/courses/203000/assignments/2472735)**
+
+**1.2** Click **Start Lab**. Wait until the dot beside **AWS** is **green**. It can take 10 minutes.
+
+**1.3** Click **AWS Details**. Then click **Show** beside "AWS CLI".
+
+**1.4** Copy the whole text, from `[default]` to the end.
+
+**1.5** In the terminal, type:
+```bash
+bash new-key.sh
+```
+**1.6** Paste your key: `Ctrl` + `Shift` + `V`. Press `Enter`. Then press `Ctrl` + `D`.
+
+**You see:** `✅ Your key works.` Now you are inside AWS.
 
 > [!CAUTION]
-> The key is a password. Do not share it, and never put it on GitHub. It stops working when the session ends: next time, do Step 1 again.
+> The key is like a password. Do not give it to anyone. Do not put it on GitHub.
 
-## Step 2 · Rent a computer
+---
 
-First, a login key and a firewall. The firewall opens two doors: 22 for you (SSH), and 80 for customers (web).
+## Step 2 · Build a firewall
+
+![The customer enters through door 80, which is open. A bad visitor finds the other doors closed.](pictures/step-2.svg)
+
+A firewall is a guard. It keeps every door of your computer closed. You will open one door for the customers.
+
+**2.1** Make the firewall:
 ```bash
-mkdir -p ~/cafe && cd ~/cafe
-aws ec2 create-key-pair --key-name cafe-key --query KeyMaterial --output text > cafe-key.pem
-chmod 600 cafe-key.pem
-SG=$(aws ec2 create-security-group --group-name cafe-web --description "Cafe website" --query GroupId --output text)
-aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 22 --cidr 0.0.0.0/0 --query Return
-aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 80 --cidr 0.0.0.0/0 --query Return
+aws ec2 create-security-group --group-name cafe-web --description "cafe firewall"
 ```
-- `create-key-pair` makes the key and saves it in `cafe-key.pem`. `chmod 600` lets only you read it.
-- `SG=$(…)` makes the firewall and remembers its ID.
-- `authorize-security-group-ingress` opens one door. `0.0.0.0/0` = from anywhere.
 
-Check: the last two lines each print `true`.
+| Part | Meaning |
+|---|---|
+| `aws ec2` | Talk to the part of AWS that rents computers |
+| `create-security-group` | Make a firewall |
+| `--group-name cafe-web` | Its name is `cafe-web` |
+| `--description "cafe firewall"` | A note for yourself |
 
-Now rent the machine:
+**You see:** a code that starts with `sg-`. That is your firewall.
+
+**2.2** Open door 80. Websites use door 80:
 ```bash
-aws ec2 run-instances --instance-type t3.small --key-name cafe-key --security-group-ids $SG \
-  --image-id resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
-  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=cafe-dev},{Key=Lab,Value=cafe}]' \
-  --query 'Instances[0].InstanceId' --output text
+aws ec2 authorize-security-group-ingress --group-name cafe-web --protocol tcp --port 80 --cidr 0.0.0.0/0
 ```
-- `t3.small` = a small machine: 2 CPUs, 2 GB memory.
-- `--image-id resolve:ssm:…al2023…` = the newest Amazon Linux.
-- `--tag-specifications` gives it the name `cafe-dev`.
 
-You see a code that starts with `i-`. Wait 30 seconds, then ask for its address:
+| Part | Meaning |
+|---|---|
+| `authorize-security-group-ingress` | Let visitors in |
+| `--group-name cafe-web` | At this firewall |
+| `--protocol tcp --port 80` | Through door 80 |
+| `--cidr 0.0.0.0/0` | From anywhere in the world |
+
+**You see:** `True`. The door is open.
+
+---
+
+## Step 3 · Rent a computer that becomes the café website
+
+![Your order form and to-do list rent a new, empty computer. It does the list by itself and becomes the café website. Home works, Menu shows an error.](pictures/step-3.svg)
+
+Renting a computer is like ordering in a restaurant. You fill in an **order form**. A new computer is empty, so you also give it a **to-do list**. Both are ready for you.
+
+**3.1** Read the order form:
 ```bash
-bash ~/cse3091-labs/labs/aws-01-cafe-website/status.sh
+cat virginia.yaml
 ```
-Check: `cafe-dev (us-east-1) running`, with a **login** line and a **web** line. Run this command whenever you need them.
+`cat` means **show me this file**. (It has nothing to do with cats.)
 
-**Problem →** Open the web address. Nothing answers: the machine is empty. It needs a **web server**.
+**You see:** which system, how big, how many, which firewall, and the name `cafe-dev`.
 
-## Step 3 · A web server and a database
-
-Copy the **login** line from the check above and run it. Type `yes` if it asks. Your prompt changes to `ec2-user@…`: you are on the rented machine.
-
+**3.2** Read the to-do list:
 ```bash
-sudo dnf install -y -q httpd php php-mysqlnd mariadb105-server unzip
-sudo systemctl enable --now httpd mariadb
-echo '<h1>Hello from the café</h1>' | sudo tee /var/www/html/index.html
+cat install-cafe.sh
 ```
-- `httpd` is the web server (Apache). `php` runs the café's program. `mariadb` is the database.
-- `systemctl enable --now` starts them now, and after every restart.
-- `/var/www/html` is the folder that the web server gives out.
+**You see:** four jobs. You don't need to understand each line.
+1. Install a web server and a database.
+2. Download the café's website.
+3. Fill the database with the menu.
+4. Put the pages where customers can see them.
 
-Check: refresh the web address. You see **Hello from the café**. Use `http://`, not `https://`.
-
-**Problem →** This page is a plain file. It cannot take an order. It needs the **café app**.
-
-## Step 4 · Install the café app
-
-You are still on the rented machine:
+**3.3** Send the order:
 ```bash
-curl -fsSO https://raw.githubusercontent.com/ajaygunalan/cse3091-labs/main/labs/aws-01-cafe-website/install-cafe.sh
-bash install-cafe.sh
+aws ec2 run-instances --cli-input-yaml file://virginia.yaml --user-data file://install-cafe.sh --query "Instances[0].InstanceId"
 ```
-The script downloads the café app from AWS, copies its pages into the web folder, and creates the database with the menu.
 
-Check: `✅ The café app is installed: 9 products on the menu`. Open your web address with `/cafe/` at the end. The café's home page opens.
+| Part | Meaning |
+|---|---|
+| `aws ec2 run-instances` | Rent a computer |
+| `--cli-input-yaml file://virginia.yaml` | Here is my order form |
+| `--user-data file://install-cafe.sh` | Here is its to-do list |
+| `--query "Instances[0].InstanceId"` | Show me only its ID |
 
-**Problem →** Click **Menu**. It fails. The app does not know the database password. It looks in **Secrets Manager**, and the safe is empty.
+**You see:** a code that starts with `i-`. This is the **ID** of your computer.
 
-## Step 5 · Put the password in the safe
-
-Open a **second terminal, on your PC**. Keep the first one.
+**3.4** Ask where your computer is:
 ```bash
-bash ~/cse3091-labs/labs/aws-01-cafe-website/make-secrets.sh us-east-1
-aws secretsmanager list-secrets --query 'SecretList[].Name'
+bash status.sh
 ```
-The script runs `aws secretsmanager create-secret` seven times: one for each setting, such as the database name, user and password.
+**You see:** its name, its **ID** and its **web** address. Use this command whenever you need them.
 
-Check: you see seven names that start with `/cafe/`.
+**3.5** Wait 2 minutes. Then open the **web** address in your browser.
 
-**Problem →** Refresh **Menu**. It still fails! The password is in the safe, but the machine is not allowed to open it. It needs a **badge**.
+**You see:** the café's home page. Your computer is a website now!
 
-## Step 6 · Give the machine a badge (IAM role)
+**3.6** Click **Menu**.
 
-AWS Academy made a badge for you, called `CafeRole`. It can read secrets. Give it to your machine:
+**You see:** an error. Why? The menu is in the database, and the website **does not know the password** of the database. Step 4 fixes that.
+
+---
+
+## Step 4 · Put the password in a safe
+
+![You put the password in the safe. Your computer is not allowed to open it.](pictures/step-4.svg)
+
+You could write the password in the website's code. But then everyone who reads the code knows it. So AWS has a **safe** for passwords. It is called **Secrets Manager**.
+
+**4.1** Put the café's seven settings in the safe. One of them is the password:
 ```bash
-ID=$(aws ec2 describe-instances --filters Name=tag:Name,Values=cafe-dev Name=instance-state-name,Values=running --query 'Reservations[0].Instances[0].InstanceId' --output text)
-aws ec2 associate-iam-instance-profile --instance-id $ID --iam-instance-profile Name=CafeRole --query 'IamInstanceProfileAssociation.State'
+bash make-secrets.sh us-east-1
 ```
-You see `"associating"`. Wait 30 seconds, then refresh **Menu**.
+`us-east-1` is AWS's name for **Virginia**. Your computer is there.
 
-Check: you see croissants, coffee and prices. Order something, then open **Order History**: your order is there. **The café is open.**
+**You see:** seven ✅ lines.
 
-**Problem →** The café wants to try new ideas without breaking the real site. It needs **two** websites.
-
-## Step 7 · Copy the machine to Oregon
-
-You do not install everything again. You save the machine as an image (AMI), copy the image to Oregon, and start a new machine from it. On your PC:
+**4.2** Look in the safe:
 ```bash
-AMI=$(aws ec2 create-image --instance-id $ID --name cafe-image --query ImageId --output text)
-aws ec2 wait image-available --image-ids $AMI
-AMI2=$(aws ec2 copy-image --region us-west-2 --source-region us-east-1 --source-image-id $AMI --name cafe-image --query ImageId --output text)
-aws ec2 wait image-available --region us-west-2 --image-ids $AMI2 && echo "The image is in Oregon"
+aws secretsmanager list-secrets --query "SecretList[].Name"
 ```
-- `create-image` saves the machine. It restarts, so the website stops for a moment.
-- `copy-image` sends the image to Oregon. An image lives in one Region only.
-- `wait` waits until AWS is ready. Both waits together take several minutes.
+**You see:** seven names, such as `/cafe/dbPassword`.
 
-Oregon knows nothing about your firewall or your secrets. Make them there too, then start the copy:
+**4.3** Refresh the **Menu** page.
+
+**You see:** still an error! The password is in the safe. But your computer is **not allowed to open the safe**. Step 5 fixes that.
+
+---
+
+## Step 5 · Give the computer a badge
+
+![You give the badge to your computer. It opens the safe, and the Menu page works.](pictures/step-5.svg)
+
+In an office, a badge opens doors. In AWS, a badge is called a **role**. AWS Academy made one for you: `CafeRole`. It opens the safe.
+
+**5.1** Give the badge to your computer. Put your ID in place of `PASTE-ID` (`bash status.sh` shows it):
 ```bash
-SG2=$(aws ec2 create-security-group --region us-west-2 --group-name cafe-web --description "Cafe website" --query GroupId --output text)
-aws ec2 authorize-security-group-ingress --region us-west-2 --group-id $SG2 --protocol tcp --port 22 --cidr 0.0.0.0/0 --query Return
-aws ec2 authorize-security-group-ingress --region us-west-2 --group-id $SG2 --protocol tcp --port 80 --cidr 0.0.0.0/0 --query Return
-bash ~/cse3091-labs/labs/aws-01-cafe-website/make-secrets.sh us-west-2
-aws ec2 run-instances --region us-west-2 --image-id $AMI2 --instance-type t3.small --security-group-ids $SG2 \
-  --iam-instance-profile Name=CafeRole \
-  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=cafe-prod},{Key=Lab,Value=cafe}]' \
-  --query 'Instances[0].InstanceId' --output text
+aws ec2 associate-iam-instance-profile --iam-instance-profile Name=CafeRole --instance-id PASTE-ID --query "IamInstanceProfileAssociation.State"
 ```
-This time the machine gets its badge at the start: `--iam-instance-profile`.
 
-Wait one minute, then run `status.sh` again:
+| Part | Meaning |
+|---|---|
+| `associate-iam-instance-profile` | Give a badge to a computer |
+| `--iam-instance-profile Name=CafeRole` | This badge |
+| `--instance-id` | This computer |
+
+**You see:** `associating`.
+
+**5.2** Wait 30 seconds. Refresh the **Menu** page.
+
+**You see:** croissants, coffee and prices. **The café is open!**
+
+**5.3** Order something. Then click **Order History**.
+
+**You see:** your order. The database remembers it.
+
+---
+
+## Step 6 · Copy the website to Oregon
+
+![Take a photo of your computer, send it to Oregon, and rent a new computer from it.](pictures/step-6.svg)
+
+The café wants to try new ideas, but it must not break the real website. So it needs **two** websites.
+
+You don't install everything again. You take a **photo** of the whole computer and make a second computer from it. AWS calls this photo an **image**.
+
+**6.1** Take the photo. Put your ID in place of `PASTE-ID`:
 ```bash
-bash ~/cse3091-labs/labs/aws-01-cafe-website/status.sh
+aws ec2 create-image --name cafe-image --instance-id PASTE-ID --query ImageId
 ```
-Check: you see two machines, `cafe-dev` in Virginia and `cafe-prod` in Oregon. Open the Oregon address with `/cafe/` at the end, and order something.
+**You see:** a code that starts with `ami-`. This is the **photo ID**. Write it down.
 
-**Think:** your first order is in Oregon's **Order History** too, but a new order in Oregon is not in Virginia. Why?
+**6.2** Wait until the photo is ready. Put your photo ID in place of `PASTE-PHOTO-ID`:
+```bash
+aws ec2 wait image-available --image-ids PASTE-PHOTO-ID
+```
+**You see:** nothing for a few minutes. When you can type again, it is ready.
+
+**6.3** Send the photo to Oregon. AWS's name for Oregon is `us-west-2`:
+```bash
+aws ec2 copy-image --name cafe-image --source-region us-east-1 --region us-west-2 --source-image-id PASTE-PHOTO-ID --query ImageId
+```
+**You see:** a **new** `ami-` code. This is the **Oregon photo ID**. Write it down.
+
+**6.4** Wait until it arrives:
+```bash
+aws ec2 wait image-available --region us-west-2 --image-ids PASTE-OREGON-PHOTO-ID
+```
+It says `Max attempts exceeded`? The photo needs more time. Run the same command again.
+
+**6.5** Oregon does not know your firewall. Make one there:
+```bash
+aws ec2 create-security-group --region us-west-2 --group-name cafe-web --description "cafe firewall"
+```
+
+**6.6** Open door 80 there:
+```bash
+aws ec2 authorize-security-group-ingress --region us-west-2 --group-name cafe-web --protocol tcp --port 80 --cidr 0.0.0.0/0
+```
+
+**6.7** Oregon has its own safe. Fill it:
+```bash
+bash make-secrets.sh us-west-2
+```
+
+**6.8** Read the order form for Oregon:
+```bash
+cat oregon.yaml
+```
+**You see:** almost the same form. It has the name `cafe-prod`, and it already asks for the **badge**.
+
+**6.9** Send the order, with your photo:
+```bash
+aws ec2 run-instances --region us-west-2 --cli-input-yaml file://oregon.yaml --image-id PASTE-OREGON-PHOTO-ID --query "Instances[0].InstanceId"
+```
+
+| Part | Meaning |
+|---|---|
+| `--region us-west-2` | In Oregon |
+| `--cli-input-yaml file://oregon.yaml` | Here is my order form |
+| `--image-id` | Start from this photo |
+
+It needs no to-do list, because everything is in the photo.
+
+**You see:** an ID that starts with `i-`.
+
+**6.10** Wait 2 minutes. Then type:
+```bash
+bash status.sh
+```
+**You see:** two computers, one in `us-east-1` and one in `us-west-2`.
+
+**6.11** Open the **web** address of the Oregon computer. Click **Menu**, and order something.
+
+**You did it.** The café has two websites, in two places.
+
+**Think:** Order History in Oregon also shows your first order from Virginia. Why?
+
+---
 
 ## Submit
 
-Through your teacher's form, send:
-1. A screenshot of the terminal with the output of `status.sh`.
+Send these through your teacher's form:
+1. A screenshot of `bash status.sh` with both computers.
 2. A screenshot of **Order History** in Oregon.
-3. In 2–3 lines: why did **Menu** fail in Step 5, although the password was already in the safe?
+3. Your answer in 2 lines: in 4.3 the password was already in the safe. Why did Menu still fail?
 
-## Start again, or clean up
+---
 
-Did something go wrong, or do you want to practise again? Delete everything you made, in both Regions:
+## Step 7 · Clean up, or start again
+
+![start-again.sh deletes everything you made. Then you can practise again from Step 2.](pictures/step-7.svg)
+
+**7.1** This deletes everything you made:
 ```bash
-bash ~/cse3091-labs/labs/aws-01-cafe-website/start-again.sh
+bash start-again.sh
 ```
-Type `yes`. Then go back to Step 2.
+**7.2** Type `yes` and press `Enter`.
 
-Before you leave, run it once more, then click **End Lab** on the website.
+**You see:** `us-east-1 is clean` and `us-west-2 is clean`.
+
+- **Want to practise again?** Go back to **Step 2**. You can do this as many times as you like.
+- **Finished?** Click **End Lab** on the lab page.
+
+---
 
 ## Stuck?
 
 | You see | Do this |
 |---|---|
-| `aws: command not found` | Close the terminal and open a new one. Still there? Run Step 0 again |
-| `Unable to locate credentials` | Do Step 1 again |
-| `ExpiredToken` or `InvalidClientTokenId` | Your key is old. Click **Start Lab**, then copy the new key (Step 1) |
-| `"Account": "000000000000"` | You are talking to the old simulator. Open a new terminal, or run Step 0 again |
-| `InvalidKeyPair.Duplicate` or `InvalidGroup.Duplicate` | You did Step 2 before. Run `start-again.sh`, then Step 2 |
-| `Permission denied (publickey)` | Use `ec2-user@`, and the key `~/cafe/cafe-key.pem` |
-| `ssh` waits and nothing happens | Wait 30 seconds and try again. Still nothing? Your network may block port 22: call your teacher |
-| The page does not open | Use `http://`, not `https://`. Check that door 80 printed `true` |
-| **Menu** still fails after Step 6 | Wait one minute and refresh |
-| `CafeRole` is invalid | The lab is not ready, or it is another lab. The dot must be green, in the **café** lab |
-| The dot stays yellow, or the lab says "failed" | Click **End Lab**, wait 5 minutes, then **Start Lab** |
+| `aws: command not found` | Close the terminal, open a new one, and do 0.9 |
+| `No such file or directory` | You are in the wrong folder. Do 0.9 |
+| `❌ This is an old key` | Reload the lab page. Copy the key again. Do 1.5 |
+| `ExpiredToken` or `UnauthorizedOperation` | Your key is old. Do Step 1 again |
+| `already exists` or `Duplicate` | You made it before. Run `bash start-again.sh`, then start at Step 2 |
+| `InvalidInstanceID` or `InvalidAMIID` | Check the ID that you pasted. Did you leave the word `PASTE` in? |
+| The website does not open | Wait one more minute. The address must start with `http://`, not `https://` |
+| Menu still fails after Step 5 | Wait one minute and refresh |
+| The dot stays yellow for more than 15 minutes | Click **End Lab**, wait 5 minutes, and click **Start Lab** |
 
 ---
 
-<sub>The café story and the app come from the AWS Academy Cloud Architecting course (Module 5). The app is downloaded from AWS and is not part of this repo.</sub>
+<sub>The café story and the café website come from the AWS Academy Cloud Architecting course, Module 5. The website is downloaded from AWS and is not part of this repo.</sub>

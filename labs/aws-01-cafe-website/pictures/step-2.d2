@@ -1,0 +1,9 @@
+...@style
+customer: Customer {class: person}
+stranger: "Bad visitor" {class: person}
+open: "Firewall\ndoor 80: open" {class: good}
+shut: "Firewall\nother doors: closed" {class: safe}
+pc: "Your computer\n(comes in Step 3)" {class: gone}
+customer -> open: "website, please" {class: yes}
+stranger -> shut: "let me in" {class: no}
+open -> pc: {class: yes}

@@ -9,3 +9,4 @@ labs/lab-02-containers/terraform/terraform
 labs/lab-02-containers/terraform/.terraform*
 labs/lab-02-containers/terraform/terraform.tfstate*
 labs/lab-02-containers/terraform/tf.zip
+*.pem

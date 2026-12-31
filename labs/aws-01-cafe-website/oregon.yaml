@@ -1,0 +1,20 @@
+# The order form for your computer in Oregon.
+
+# How big? Small: 2 processors and 2 GB of memory.
+InstanceType: t3.small
+
+# How many computers? One.
+MinCount: 1
+MaxCount: 1
+
+# Which firewall? The one you made in Oregon.
+SecurityGroups: [cafe-web]
+
+# Which badge? The one that opens the safe.
+IamInstanceProfile:
+  Name: CafeRole
+
+# What is its name?
+TagSpecifications:
+  - ResourceType: instance
+    Tags: [{Key: Name, Value: cafe-prod}]
