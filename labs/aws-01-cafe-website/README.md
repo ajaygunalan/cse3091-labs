@@ -270,6 +270,8 @@ aws ec2 create-image --name cafe-image --instance-id PASTE-ID --query ImageId
 ```
 **You see:** a code that starts with `ami-`. This is the **photo ID**. Write it down.
 
+It says `Duplicate`? You took a photo before. Write `cafe-image-2` in place of `cafe-image`, here and in 6.3.
+
 **6.2** Wait until the photo is ready. Put your photo ID in place of `PASTE-PHOTO-ID`:
 ```bash
 aws ec2 wait image-available --image-ids PASTE-PHOTO-ID
@@ -351,13 +353,13 @@ Send these through your teacher's form:
 
 ![start-again.sh deletes everything you made. Then you can practise again from Step 2.](pictures/step-7.svg)
 
-**7.1** This deletes everything you made:
+**7.1** This deletes your computers, your firewalls and what is in the safes:
 ```bash
 bash start-again.sh
 ```
 **7.2** Type `yes` and press `Enter`.
 
-**You see:** `us-east-1 is clean` and `us-west-2 is clean`.
+**You see:** `us-east-1 is clean` and `us-west-2 is clean`. Your photos stay until you click **End Lab**.
 
 - **Want to practise again?** Go back to **Step 2**. You can do this as many times as you like.
 - **Finished?** Click **End Lab** on the lab page.
